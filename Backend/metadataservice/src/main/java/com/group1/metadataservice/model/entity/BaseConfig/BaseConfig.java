@@ -1,4 +1,4 @@
-package com.group1.metadataservice.infrastructure.persistence.entity;
+package com.group1.metadataservice.model.entity.BaseConfig;
 
 import com.group1.metadataservice.infrastructure.persistence.base.BaseEntity;
 import jakarta.persistence.*;
