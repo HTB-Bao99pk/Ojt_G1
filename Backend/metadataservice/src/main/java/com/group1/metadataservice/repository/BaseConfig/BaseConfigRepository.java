@@ -1,6 +1,6 @@
-package com.group1.metadataservice.infrastructure.persistence.repository;
+package com.group1.metadataservice.repository.BaseConfig;
 
-import com.group1.metadataservice.infrastructure.persistence.entity.BaseConfig;
+import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

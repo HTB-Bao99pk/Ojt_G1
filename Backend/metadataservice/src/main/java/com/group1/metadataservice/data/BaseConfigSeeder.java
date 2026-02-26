@@ -1,8 +1,8 @@
-package com.group1.metadataservice.infrastructure.persistence.seeder;
+package com.group1.metadataservice.data;
 
-import com.group1.metadataservice.infrastructure.persistence.entity.BaseConfig;
-import com.group1.metadataservice.infrastructure.persistence.entity.ConfigType;
-import com.group1.metadataservice.infrastructure.persistence.repository.BaseConfigRepository;
+import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
+import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
+import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
