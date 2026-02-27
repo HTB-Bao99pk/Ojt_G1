@@ -2,6 +2,7 @@ package com.group1.apigateway.infrastructure.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
@@ -14,7 +15,8 @@ public class SecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(
             ServerHttpSecurity http,
             ServerAuthenticationEntryPoint authenticationEntryPoint,
-            ServerAccessDeniedHandler accessDeniedHandler
+            ServerAccessDeniedHandler accessDeniedHandler,
+            InternalHeaderInjectionWebFilter internalHeaderInjectionWebFilter
     ) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -26,8 +28,9 @@ public class SecurityConfig {
                         .pathMatchers("/actuator/**").permitAll()
 
                         // Echo public để test routing (không cần token)
-                        .pathMatchers("/api/internal/echo/**").permitAll()
+                        .pathMatchers("/api/internal/echo/**").authenticated()
 
+                        .pathMatchers("/api/auth/**").permitAll()
                         // Các API còn lại dưới /api/** bắt buộc phải có JWT hợp lệ
                         .pathMatchers("/api/**").authenticated()
 
@@ -37,7 +40,10 @@ public class SecurityConfig {
                 // - đọc Authorization: Bearer <token>
                 // - verify signature theo jwk-set-uri
                 // - check expiration (exp)
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(authenticationEntryPoint) 
+                        .jwt(jwt -> {}))
+                .addFilterAfter(internalHeaderInjectionWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
                 .build();
     }
 }

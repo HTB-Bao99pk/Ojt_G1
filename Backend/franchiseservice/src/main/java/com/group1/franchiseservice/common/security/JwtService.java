@@ -3,6 +3,8 @@ package com.group1.franchiseservice.common.security;
 import com.group1.franchiseservice.model.entity.Account;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import lombok.Data;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +21,11 @@ import java.util.Map;
 
 @Slf4j
 @Service
+@Data
 public class JwtService {
     private final JwtProperties props;
     private PrivateKey privateKey;
+    @Getter
     private PublicKey publicKey;
 
     public JwtService(JwtProperties props) {
@@ -51,6 +55,9 @@ public class JwtService {
         Instant exp = now.plus(props.accessTokenExpMinutes(), ChronoUnit.MINUTES);
 
         return Jwts.builder()
+                .header()
+                .keyId("franchise-key")
+                .and()
                 .subject(user.getUsername())
                 .claims(Map.of(
                         "uid", user.getId().toString(),
@@ -69,6 +76,9 @@ public class JwtService {
         Instant exp = now.plus(props.refreshTokenExpDays(), ChronoUnit.DAYS);
 
         return Jwts.builder()
+                .header()
+                .keyId("franchise-key")
+                .and()
                 .id(jti)
                 .subject(user.getUsername())
                 .claims(Map.of(
@@ -89,4 +99,5 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload();
     }
+
 }

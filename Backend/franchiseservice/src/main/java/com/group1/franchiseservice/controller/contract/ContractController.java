@@ -9,6 +9,7 @@ import com.group1.franchiseservice.model.dto.contract.request.TerminateContractR
 import com.group1.franchiseservice.model.dto.contract.response.CreateContractResponse;
 import com.group1.franchiseservice.model.dto.contract.response.RenewContractResponse;
 import com.group1.franchiseservice.model.dto.contract.response.TerminateContractResponse;
+import com.group1.franchiseservice.model.entity.contract.Contract;
 import com.group1.franchiseservice.service.contract.ContractService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -79,5 +81,16 @@ public class ContractController {
                         result,
                         request
                 ));
+    }
+
+    @GetMapping("/{id}")
+    public Contract getById(@PathVariable UUID id) {
+        return contractService.getById(id);
+    }
+
+    // GET toàn bộ contract
+    @GetMapping
+    public List<Contract> getAll() {
+        return contractService.getAll();
     }
 }

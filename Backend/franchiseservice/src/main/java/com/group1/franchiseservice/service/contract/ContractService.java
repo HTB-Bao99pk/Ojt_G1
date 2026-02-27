@@ -6,7 +6,9 @@ import com.group1.franchiseservice.model.dto.contract.request.TerminateContractR
 import com.group1.franchiseservice.model.dto.contract.response.CreateContractResponse;
 import com.group1.franchiseservice.model.dto.contract.response.RenewContractResponse;
 import com.group1.franchiseservice.model.dto.contract.response.TerminateContractResponse;
+import com.group1.franchiseservice.model.entity.contract.Contract;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface ContractService {
@@ -16,4 +18,8 @@ public interface ContractService {
             UUID id,
             TerminateContractRequest request,
             String changedBy);
+
+    Contract getById(UUID id);
+
+    List<Contract> getAll();
 }
