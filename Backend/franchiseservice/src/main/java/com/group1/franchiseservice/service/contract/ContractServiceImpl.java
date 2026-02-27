@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -119,4 +120,18 @@ public class ContractServiceImpl implements ContractService {
 
         return contractMapper.toTerminateResponse(contract);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Contract getById(UUID id) {
+        return contractRepository.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.CONTRACT_NOT_FOUND));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contract> getAll() {
+        return contractRepository.findAll();
+    }
+
 }

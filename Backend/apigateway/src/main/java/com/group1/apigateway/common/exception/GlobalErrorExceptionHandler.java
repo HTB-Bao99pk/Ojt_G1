@@ -55,9 +55,16 @@ public class GlobalErrorExceptionHandler extends AbstractErrorWebExceptionHandle
         HttpStatus status = HttpStatus.resolve(statusCode);
         if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
 
-        String errorMessage =
-                throwable != null ? throwable.getMessage()
-                        : (String) errorAttributes.getOrDefault("message", "Unexpected error");
+        String errorMessage = null;
+        if (throwable != null && throwable.getMessage() != null) {
+            errorMessage = throwable.getMessage();
+        }
+        if (errorMessage == null || errorMessage.isBlank()) {
+            errorMessage = (String) errorAttributes.getOrDefault("message", null);
+        }
+        if (errorMessage == null || errorMessage.isBlank()) {
+            errorMessage = "Unexpected error";
+        }
 
         String requestId = request.exchange().getRequest().getId();
 

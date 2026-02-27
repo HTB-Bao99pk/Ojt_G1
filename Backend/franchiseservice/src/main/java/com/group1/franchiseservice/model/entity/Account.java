@@ -39,6 +39,16 @@ public class Account extends BaseEntity implements UserDetails {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
+//    @Override
+//    public @Nullable String getPassword() {
+//        return "";
+//    }
+//
+//    @Override
+//    public String getUsername() {
+//        return "";
+//    }
+
     @Override
     public boolean isAccountNonExpired() { return true; }
 
