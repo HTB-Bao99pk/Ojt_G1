@@ -3,25 +3,46 @@ package com.group1.franchiseservice.common.security;
 import com.group1.franchiseservice.model.entity.Account;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class JwtService {
     private final JwtProperties props;
-    private final SecretKey key;
+    private PrivateKey privateKey;
+    private PublicKey publicKey;
 
     public JwtService(JwtProperties props) {
         this.props = props;
-        byte[] secretBytes = Decoders.BASE64URL.decode(props.secret());
-        this.key = Keys.hmacShaKeyFor(secretBytes);
+        try {
+            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+
+            // 1. Load Private Key (Dùng để ký Token - PKCS8 Format)
+            String rsaPrivateKey = props.privateKey().replaceAll("\\s+", "");
+            byte[] privateKeyBytes = Base64.getDecoder().decode(rsaPrivateKey);
+            this.privateKey = keyFactory.generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
+
+            // 2. Load Public Key (Dùng để Verify Token - X509 Format)
+            String rsaPublicKey = props.publicKey().replaceAll("\\s+", "");
+            byte[] publicKeyBytes = Base64.getDecoder().decode(rsaPublicKey);
+            this.publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(publicKeyBytes));
+
+        } catch (Exception e) {
+            log.error("Failed to load RSA keys. Check your application.yml configuration", e);
+            throw new RuntimeException("Could not initialize JWT RSA keys", e);
+        }
     }
 
     // Access Token (Ngắn hạn)
@@ -34,11 +55,11 @@ public class JwtService {
                 .claims(Map.of(
                         "uid", user.getId().toString(),
                         "role", user.getRole().name(),
-                        "typ", "access" // Đánh dấu đây là access token
+                        "typ", "access"
                 ))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
-                .signWith(key, Jwts.SIG.HS256)
+                .signWith(privateKey) // Truyền PrivateKey vào đây, thư viện tự động dùng RS256
                 .compact();
     }
 
@@ -48,21 +69,22 @@ public class JwtService {
         Instant exp = now.plus(props.refreshTokenExpDays(), ChronoUnit.DAYS);
 
         return Jwts.builder()
-                .id(jti) // ID ngẫu nhiên của token (jwt id)
+                .id(jti)
                 .subject(user.getUsername())
                 .claims(Map.of(
                         "uid", user.getId().toString(),
-                        "typ", "refresh" // Đánh dấu là refresh token
+                        "typ", "refresh"
                 ))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(exp))
-                .signWith(key, Jwts.SIG.HS256)
+                .signWith(privateKey) // Dùng PrivateKey để ký
                 .compact();
     }
 
+    // Kiểm tra và lấy thông tin Token
     public Claims parseClaims(String token) {
         return Jwts.parser()
-                .verifyWith(key)
+                .verifyWith(publicKey) // Truyền PublicKey vào đây để giải mã
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
