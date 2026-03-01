@@ -9,5 +9,4 @@ public interface ConfigMergeService {
 
     EffectiveConfigDTO mergeConfigs(BaseConfig baseConfig, RegionOverride regionOverride);
 
-    EffectiveConfigDTO getEffectiveConfig(String key, String regionCode);
 }
