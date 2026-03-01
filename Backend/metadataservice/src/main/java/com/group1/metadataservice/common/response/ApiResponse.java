@@ -16,4 +16,20 @@ public class ApiResponse<T> {
     private ApiError error;
     private Instant timestamp;
 
+    public static <T> ApiResponse<T> success(T data) {
+        return ApiResponse.<T>builder()
+                .success(true)
+                .data(data)
+                .timestamp(Instant.now())
+                .build();
+    }
+
+    public static <T> ApiResponse<T> fail(String message, ApiError error) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .error(error)
+                .timestamp(Instant.now())
+                .build();
+    }
 }
