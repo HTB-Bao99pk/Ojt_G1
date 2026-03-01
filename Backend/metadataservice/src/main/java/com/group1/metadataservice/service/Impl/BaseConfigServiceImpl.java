@@ -28,4 +28,10 @@ public class BaseConfigServiceImpl implements BaseConfigService {
             throw new ApiException(ErrorCode.CONFIG_CONFLICT);
         }
     }
+
+    @Override
+    public BaseConfig getByKey(String key) {
+        return repo.findByConfigKey(key)
+                .orElseThrow(() -> new ApiException(ErrorCode.CONFIG_NOT_FOUND));
+    }
 }
