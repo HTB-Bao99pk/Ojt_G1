@@ -4,10 +4,15 @@ import com.group1.metadataservice.common.config.MetadataKeyConfig;
 import com.group1.metadataservice.common.exception.ApiException;
 import com.group1.metadataservice.common.exception.ErrorCode;
 import com.group1.metadataservice.common.response.ApiResponse;
+import com.group1.metadataservice.common.response.PageResponse;
 import com.group1.metadataservice.model.dto.EffectiveConfigDTO;
 import com.group1.metadataservice.service.EffectiveConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.regex.Pattern;
 
@@ -44,6 +49,29 @@ public class ConfigController {
 
         return ApiResponse.success(
                 effectiveConfigService.getEffectiveConfig(key, region)
+        );
+    }
+
+    @GetMapping
+    public ApiResponse<PageResponse<?>> getAllMetadata(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+
+        if (page < 0) page = 0;
+        if (size <= 0) size = 10;
+        if (size > 100) size = 100;
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("createdAt").descending()
+        );
+
+        Page<?> result = effectiveConfigService.getAllBaseConfigs(pageable);
+
+        return ApiResponse.success(
+                PageResponse.from(result)
         );
     }
 }

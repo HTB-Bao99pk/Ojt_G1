@@ -8,6 +8,8 @@ import com.group1.metadataservice.service.BaseConfigService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
@@ -36,5 +38,10 @@ public class BaseConfigServiceImpl implements BaseConfigService {
     public BaseConfig getByKey(String key) {
         return repo.findByConfigKey(key)
                 .orElseThrow(() -> new ApiException(ErrorCode.CONFIG_NOT_FOUND));
+    }
+
+    @Override
+    public Page<BaseConfig> getAllConfigs(Pageable pageable) {
+        return repo.findAll(pageable);
     }
 }
