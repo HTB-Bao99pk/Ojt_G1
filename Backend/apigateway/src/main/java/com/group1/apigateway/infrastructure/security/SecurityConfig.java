@@ -44,7 +44,7 @@ public class SecurityConfig {
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint) 
                         .jwt(jwt -> {}))
-                // ✅ Rate limit chạy trước AUTHENTICATION => works without JWT
+                // Rate limit chạy trước AUTHENTICATION => works without JWT
                 .addFilterAt(ipRateLimitWebFilter, SecurityWebFiltersOrder.FIRST)
 
                 // Inject internal headers sau AUTHENTICATION
