@@ -1,5 +1,6 @@
 package com.group1.metadataservice.model.dto;
 
+import com.group1.metadataservice.common.validation.ValidMetadataKey;
 import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +15,7 @@ import lombok.Setter;
 @Builder
 public class EffectiveConfigDTO {
 
+    @ValidMetadataKey
     private String configKey;
     private String configValue;
     private ConfigType configType;
