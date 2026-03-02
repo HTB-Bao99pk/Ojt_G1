@@ -14,4 +14,6 @@ public interface BaseConfigRepository extends JpaRepository<BaseConfig, UUID> {
     Optional<BaseConfig> findByConfigKey(String key);
 
     List<BaseConfig> findByConfigGroup(String group);
+
+    boolean existsByConfigKey(String configKey);
 }

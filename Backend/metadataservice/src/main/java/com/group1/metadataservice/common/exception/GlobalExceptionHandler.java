@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
 
         ApiError error = ApiError.builder()
                 .code(ErrorCode.INTERNAL_ERROR.getCode())
-                .message(ErrorCode.INTERNAL_ERROR.getMessage())
+                .message(ex.getMessage() != null ? ex.getMessage() : ErrorCode.INTERNAL_ERROR.getMessage())
                 .path(req.getRequestURI())
                 .build();
 

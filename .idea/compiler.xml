@@ -34,7 +34,7 @@
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="apigateway" options="-parameters" />
-      <module name="errorhandlingservice" options="-parameters" />
+      <module name="errorhandlingservice" options="" />
       <module name="franchiseservice" options="-parameters" />
       <module name="metadataservice" options="-parameters" />
     </option>

@@ -16,7 +16,8 @@ public class SecurityConfig {
             ServerHttpSecurity http,
             ServerAuthenticationEntryPoint authenticationEntryPoint,
             ServerAccessDeniedHandler accessDeniedHandler,
-            InternalHeaderInjectionWebFilter internalHeaderInjectionWebFilter
+            InternalHeaderInjectionWebFilter internalHeaderInjectionWebFilter,
+            IpRateLimitWebFilter ipRateLimitWebFilter
     ) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -43,6 +44,10 @@ public class SecurityConfig {
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint) 
                         .jwt(jwt -> {}))
+                // ✅ Rate limit chạy trước AUTHENTICATION => works without JWT
+                .addFilterAt(ipRateLimitWebFilter, SecurityWebFiltersOrder.FIRST)
+
+                // Inject internal headers sau AUTHENTICATION
                 .addFilterAfter(internalHeaderInjectionWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
                 .build();
     }
