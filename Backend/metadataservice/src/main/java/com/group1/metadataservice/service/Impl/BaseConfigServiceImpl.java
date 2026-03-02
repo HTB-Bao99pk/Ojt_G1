@@ -7,6 +7,7 @@ import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
 import com.group1.metadataservice.service.BaseConfigService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +16,9 @@ import org.springframework.stereotype.Service;
 public class BaseConfigServiceImpl implements BaseConfigService {
     private final BaseConfigRepository repo;
 
+    @Override
     @Transactional
+    @CacheEvict(value = "effective-config", allEntries = true)
     public void update(String key, String value) {
 
         try {
@@ -27,5 +30,11 @@ public class BaseConfigServiceImpl implements BaseConfigService {
         } catch (ObjectOptimisticLockingFailureException ex) {
             throw new ApiException(ErrorCode.CONFIG_CONFLICT);
         }
+    }
+
+    @Override
+    public BaseConfig getByKey(String key) {
+        return repo.findByConfigKey(key)
+                .orElseThrow(() -> new ApiException(ErrorCode.CONFIG_NOT_FOUND));
     }
 }

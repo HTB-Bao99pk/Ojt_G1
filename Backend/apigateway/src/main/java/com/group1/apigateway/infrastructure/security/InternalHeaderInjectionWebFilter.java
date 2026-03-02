@@ -25,7 +25,7 @@ import java.util.Map;
 @Component
 public class InternalHeaderInjectionWebFilter implements WebFilter {
 
-    public static final String HEADER_USER_ID   = "X-User-Id";
+    public static final String HEADER_USER_ID = "X-User-Id";
     public static final String HEADER_USER_ROLE = "X-User-Role";
 
     @Value("${spring.application.name:api-gateway}")
@@ -60,7 +60,7 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
                     Map<String, Object> claims = jwtAuth.getToken().getClaims();
 
                     String userId = extractUserId(claims);
-                    String role   = extractRole(claims, jwtAuth);
+                    String role = extractRole(claims, jwtAuth);
 
                     if (isBlank(userId)) {
                         return forbidden(exchange, "Missing required claim: userId/sub");
@@ -91,8 +91,13 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
     // ================== Extract UserId ==================
 
     private String extractUserId(Map<String, Object> claims) {
+        Object uid = claims.get("uid");
+        if (uid != null)
+            return String.valueOf(uid);
+
         Object userId = claims.get("userId");
-        if (userId != null) return String.valueOf(userId);
+        if (userId != null)
+            return String.valueOf(userId);
 
         Object sub = claims.get("sub");
         return sub != null ? String.valueOf(sub) : null;
@@ -104,7 +109,8 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
 
         // claim: role
         Object role = claims.get("role");
-        if (role != null) return normalizeRole(String.valueOf(role));
+        if (role != null)
+            return normalizeRole(String.valueOf(role));
 
         // claim: roles
         Object roles = claims.get("roles");
@@ -131,7 +137,8 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
     }
 
     private String normalizeRole(String role) {
-        if (role == null || role.trim().isEmpty()) return null;
+        if (role == null || role.trim().isEmpty())
+            return null;
         return role.startsWith("ROLE_") ? role.trim() : "ROLE_" + role.trim();
     }
 
@@ -160,15 +167,13 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
         } catch (Exception e) {
             bytes = ("{\"serviceName\":\"" + serviceName + "\",\"version\":\"" + version
                     + "\",\"requestId\":\"unknown\",\"error\":{\"code\":\"SERIALIZE_ERROR\","
-                    + "\"message\":\"serialize failed\"}}"
-            ).getBytes(StandardCharsets.UTF_8);
+                    + "\"message\":\"serialize failed\"}}").getBytes(StandardCharsets.UTF_8);
         }
 
         log.warn("Header injection failed: {}", message);
 
         return response.writeWith(
-                Mono.just(response.bufferFactory().wrap(bytes))
-        );
+                Mono.just(response.bufferFactory().wrap(bytes)));
     }
 
     private boolean isBlank(String value) {

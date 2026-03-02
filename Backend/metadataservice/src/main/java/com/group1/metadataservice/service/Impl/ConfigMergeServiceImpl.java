@@ -5,9 +5,11 @@ import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
 import com.group1.metadataservice.model.entity.RegionOverride.RegionOverride;
 import com.group1.metadataservice.service.ConfigMergeService;
 import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ConfigMergeServiceImpl implements ConfigMergeService {
 
     @Override
@@ -41,5 +43,6 @@ public class ConfigMergeServiceImpl implements ConfigMergeService {
 
         return effective;
     }
+
 }
 

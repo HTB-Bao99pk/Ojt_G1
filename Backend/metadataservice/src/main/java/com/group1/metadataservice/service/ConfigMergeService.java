@@ -8,4 +8,5 @@ import com.group1.metadataservice.model.entity.RegionOverride.RegionOverride;
 public interface ConfigMergeService {
 
     EffectiveConfigDTO mergeConfigs(BaseConfig baseConfig, RegionOverride regionOverride);
+
 }

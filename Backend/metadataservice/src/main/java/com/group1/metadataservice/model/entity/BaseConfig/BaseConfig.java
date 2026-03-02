@@ -1,5 +1,6 @@
 package com.group1.metadataservice.model.entity.BaseConfig;
 
+import com.group1.metadataservice.common.validation.ValidMetadataKey;
 import com.group1.metadataservice.infrastructure.persistence.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.experimental.SuperBuilder;
 public class BaseConfig extends BaseEntity {
 
     @Column(nullable = false, unique = true)
+    @ValidMetadataKey
     private String configKey;
 
     @Column(nullable = false, columnDefinition = "TEXT")
