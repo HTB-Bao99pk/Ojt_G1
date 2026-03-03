@@ -17,6 +17,10 @@ public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKe
     private MetadataKeyConfig metadataKeyConfig;
     private Pattern compiledPattern;
 
+    public MetadataKeyValidator(MetadataKeyConfig metadataKeyConfig) {
+        this.metadataKeyConfig = metadataKeyConfig;
+    }
+
     @Override
     public void initialize(ValidMetadataKey annotation) {
         // Initialize on first use in isValid
