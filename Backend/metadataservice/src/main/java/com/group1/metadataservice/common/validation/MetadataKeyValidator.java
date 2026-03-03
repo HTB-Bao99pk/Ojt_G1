@@ -3,17 +3,23 @@ package com.group1.metadataservice.common.validation;
 import com.group1.metadataservice.common.config.MetadataKeyConfig;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.regex.Pattern;
 
 @Component
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKey, String> {
 
-    private final MetadataKeyConfig metadataKeyConfig;
+    private MetadataKeyConfig metadataKeyConfig;
     private Pattern compiledPattern;
+
+    public MetadataKeyValidator(MetadataKeyConfig metadataKeyConfig) {
+        this.metadataKeyConfig = metadataKeyConfig;
+    }
 
     @Override
     public void initialize(ValidMetadataKey annotation) {
