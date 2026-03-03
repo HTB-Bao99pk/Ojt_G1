@@ -8,6 +8,7 @@
         <option value="$PROJECT_DIR$/Backend/metadataservice/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/franchiseservice/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/errorhandlingservice/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/pom.xml" />
       </list>
     </option>
   </component>

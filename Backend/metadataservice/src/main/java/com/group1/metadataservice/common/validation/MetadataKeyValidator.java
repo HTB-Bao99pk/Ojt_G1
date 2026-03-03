@@ -3,21 +3,29 @@ package com.group1.metadataservice.common.validation;
 import com.group1.metadataservice.common.config.MetadataKeyConfig;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.regex.Pattern;
 
 @Component
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKey, String> {
 
-    private final MetadataKeyConfig metadataKeyConfig;
+    private MetadataKeyConfig metadataKeyConfig;
     private Pattern compiledPattern;
+
+    public MetadataKeyValidator(MetadataKeyConfig metadataKeyConfig) {
+        this.metadataKeyConfig = metadataKeyConfig;
+    }
 
     @Override
     public void initialize(ValidMetadataKey annotation) {
-        // Initialize on first use in isValid
+        if (compiledPattern == null) {
+            compiledPattern = Pattern.compile(metadataKeyConfig.getKeyPattern());
+        }
     }
 
     @Override
@@ -25,11 +33,6 @@ public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKe
         // Allow null values (other validators handle @NotNull if needed)
         if (value == null || value.isBlank()) {
             return true;
-        }
-
-        // Lazy compile pattern from config
-        if (compiledPattern == null) {
-            compiledPattern = Pattern.compile(metadataKeyConfig.getKeyPattern());
         }
 
         boolean isValid = compiledPattern.matcher(value).matches();
