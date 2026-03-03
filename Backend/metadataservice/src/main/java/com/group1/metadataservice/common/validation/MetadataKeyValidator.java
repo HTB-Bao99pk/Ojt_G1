@@ -23,7 +23,9 @@ public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKe
 
     @Override
     public void initialize(ValidMetadataKey annotation) {
-        // Initialize on first use in isValid
+        if (compiledPattern == null) {
+            compiledPattern = Pattern.compile(metadataKeyConfig.getKeyPattern());
+        }
     }
 
     @Override
@@ -31,11 +33,6 @@ public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKe
         // Allow null values (other validators handle @NotNull if needed)
         if (value == null || value.isBlank()) {
             return true;
-        }
-
-        // Lazy compile pattern from config
-        if (compiledPattern == null) {
-            compiledPattern = Pattern.compile(metadataKeyConfig.getKeyPattern());
         }
 
         boolean isValid = compiledPattern.matcher(value).matches();
