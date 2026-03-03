@@ -11,8 +11,6 @@ import com.group1.metadataservice.service.EffectiveConfigService;
 import com.group1.metadataservice.service.RegionOverrideService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.regex.Pattern;
@@ -46,10 +44,5 @@ public class EffectiveConfigServiceImpl implements EffectiveConfigService {
         }
 
         return mergeService.mergeConfigs(base, override);
-    }
-
-    @Override
-    public Page<BaseConfig> getAllBaseConfigs(Pageable pageable) {
-        return baseService.getAllConfigs(pageable);
     }
 }
