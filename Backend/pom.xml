@@ -23,7 +23,6 @@
         <module>apigateway</module>
         <module>discovery-service</module>
         <module>metadataservice</module>
-        <module>franchiseservice</module>
         <module>errorhandlingservice</module>
         <module>dummy-echo-service</module>
     </modules>
