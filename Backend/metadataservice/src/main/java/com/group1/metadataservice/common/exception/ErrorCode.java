@@ -30,7 +30,12 @@ public enum ErrorCode {
     INVALID_TIMEZONE(HttpStatus.BAD_REQUEST, "FR_007", "Timezone is not supported"),
     OPERATIONAL_CONFIG_INCOMPLETE(HttpStatus.BAD_REQUEST, "FR_008", "Operational configuration incomplete"),
     CANNOT_ACTIVATE_NO_ACTIVE_CONTRACT(HttpStatus.BAD_REQUEST, "FR_009", "Cannot activate franchise without active contract"),
-    INVALID_FRANCHISE_STATUS(HttpStatus.CONFLICT, "FR_010", "Invalid franchise status for this operation");
+    INVALID_FRANCHISE_STATUS(HttpStatus.CONFLICT, "FR_010", "Invalid franchise status for this operation"),
+
+    // ===== OPENING HOURS =====
+    OH_001_BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "OH_001", "Brand not found for franchise"),
+    OH_002_INVALID_TIME_RANGE(HttpStatus.BAD_REQUEST, "OH_002", "Close time must be after open time"),
+    OH_003_EXCEEDS_MAX_HOURS(HttpStatus.BAD_REQUEST, "OH_003", "Opening hours exceed brand maximum hours per day");
 
     private final HttpStatus status;
     private final String code;

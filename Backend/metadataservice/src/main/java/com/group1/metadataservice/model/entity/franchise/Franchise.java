@@ -1,6 +1,7 @@
 package com.group1.metadataservice.model.entity.franchise;
 
 import com.group1.metadataservice.infrastructure.persistence.base.BaseEntity;
+import com.group1.metadataservice.model.entity.brand.Brand;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -44,5 +45,9 @@ public class Franchise extends BaseEntity {
     private UUID ownerId;
 
     private String contactInfo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "brand_id")
+    private Brand brand;
 }
 

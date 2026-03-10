@@ -24,7 +24,13 @@ public class MetadataKeyValidator implements ConstraintValidator<ValidMetadataKe
     @Override
     public void initialize(ValidMetadataKey annotation) {
         if (compiledPattern == null) {
-            compiledPattern = Pattern.compile(metadataKeyConfig.getKeyPattern());
+            if (metadataKeyConfig == null) {
+                metadataKeyConfig = com.group1.metadataservice.common.config.ApplicationContextProvider
+                        .getBean(MetadataKeyConfig.class);
+            }
+
+            String pattern = metadataKeyConfig != null ? metadataKeyConfig.getKeyPattern() : "^[A-Z_]+$";
+            compiledPattern = Pattern.compile(pattern);
         }
     }
 

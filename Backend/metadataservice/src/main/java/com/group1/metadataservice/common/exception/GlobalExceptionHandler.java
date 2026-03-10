@@ -7,10 +7,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -22,7 +24,6 @@ public class GlobalExceptionHandler {
             ApiException ex,
             HttpServletRequest req
     ) {
-
         ErrorCode errorCode = ex.getErrorCode();
 
         ApiError error = ApiError.builder()
@@ -33,8 +34,34 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(errorCode.getStatus())
-                .body(ApiResponse.builder()
+                .body(ApiResponse.<Object>builder()
                         .success(false)
+                        .message(ex.getMessage())
+                        .error(error)
+                        .timestamp(Instant.now())
+                        .build());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<?>> handleValidation(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest req
+    ) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+
+        ApiError error = ApiError.builder()
+                .code("VALIDATION_ERROR")
+                .message(message)
+                .path(req.getRequestURI())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.<Object>builder()
+                        .success(false)
+                        .message(message)
                         .error(error)
                         .timestamp(Instant.now())
                         .build());
@@ -47,15 +74,18 @@ public class GlobalExceptionHandler {
     ) {
         log.error("Unhandled exception processing request {}", req.getRequestURI(), ex);
 
+        String message = ex.getMessage() != null ? ex.getMessage() : ErrorCode.INTERNAL_ERROR.getMessage();
+
         ApiError error = ApiError.builder()
                 .code(ErrorCode.INTERNAL_ERROR.getCode())
-                .message(ex.getMessage() != null ? ex.getMessage() : ErrorCode.INTERNAL_ERROR.getMessage())
+                .message(message)
                 .path(req.getRequestURI())
                 .build();
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.builder()
+                .body(ApiResponse.<Object>builder()
                         .success(false)
+                        .message(message)
                         .error(error)
                         .timestamp(Instant.now())
                         .build());
