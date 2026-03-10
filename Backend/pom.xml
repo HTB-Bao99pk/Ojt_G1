@@ -25,6 +25,7 @@
         <module>metadataservice</module>
         <module>errorhandlingservice</module>
         <module>dummy-echo-service</module>
+        <module>platform-common</module>
     </modules>
 
     <dependencyManagement>
