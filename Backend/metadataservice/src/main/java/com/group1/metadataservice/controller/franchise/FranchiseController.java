@@ -4,7 +4,7 @@ import com.group1.metadataservice.common.response.ApiResponse;
 import com.group1.metadataservice.model.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.metadataservice.model.dto.franchise.request.UpdateFranchiseRequest;
 import com.group1.metadataservice.model.dto.franchise.response.FranchiseResponse;
-import com.group1.metadataservice.service.franchise.FranchiseService;
+import com.group1.metadataservice.service.FranchiseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;

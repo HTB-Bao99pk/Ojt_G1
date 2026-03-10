@@ -1,7 +1,7 @@
 package com.group1.metadataservice.service;
 
 import com.group1.metadataservice.model.dto.EffectiveConfigDTO;
-import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
+import com.group1.metadataservice.model.entity.baseconfig.BaseConfig;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

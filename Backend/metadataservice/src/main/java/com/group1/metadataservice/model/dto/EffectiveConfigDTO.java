@@ -1,7 +1,7 @@
 package com.group1.metadataservice.model.dto;
 
 import com.group1.metadataservice.common.validation.ValidMetadataKey;
-import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
+import com.group1.metadataservice.model.entity.baseconfig.ConfigType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

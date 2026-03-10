@@ -1,9 +1,9 @@
 package com.group1.metadataservice.service;
 
 import com.group1.metadataservice.model.dto.EffectiveConfigDTO;
-import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
-import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
-import com.group1.metadataservice.model.entity.RegionOverride.RegionOverride;
+import com.group1.metadataservice.model.entity.baseconfig.BaseConfig;
+import com.group1.metadataservice.model.entity.baseconfig.ConfigType;
+import com.group1.metadataservice.model.entity.regionoverride.RegionOverride;
 import com.group1.metadataservice.service.Impl.ConfigMergeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

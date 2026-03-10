@@ -3,7 +3,7 @@ package com.group1.metadataservice.controller.franchise;
 import com.group1.metadataservice.common.response.ApiResponse;
 import com.group1.metadataservice.model.dto.franchise.request.UpdateOpeningHoursRequest;
 import com.group1.metadataservice.model.dto.franchise.response.OpeningHourResponse;
-import com.group1.metadataservice.service.franchise.FranchiseOpeningHourService;
+import com.group1.metadataservice.service.FranchiseOpeningHourService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
