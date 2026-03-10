@@ -2,8 +2,8 @@ package com.group1.metadataservice.service.Impl;
 
 import com.group1.metadataservice.common.exception.ApiException;
 import com.group1.metadataservice.common.exception.ErrorCode;
-import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
-import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
+import com.group1.metadataservice.model.entity.baseconfig.BaseConfig;
+import com.group1.metadataservice.repository.baseconfig.BaseConfigRepository;
 import com.group1.metadataservice.service.BaseConfigService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

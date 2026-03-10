@@ -9,7 +9,7 @@ import com.group1.metadataservice.model.dto.contract.response.CreateContractResp
 import com.group1.metadataservice.model.dto.contract.response.RenewContractResponse;
 import com.group1.metadataservice.model.dto.contract.response.TerminateContractResponse;
 import com.group1.metadataservice.model.entity.contract.Contract;
-import com.group1.metadataservice.service.contract.ContractService;
+import com.group1.metadataservice.service.ContractService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

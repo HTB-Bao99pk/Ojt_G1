@@ -1,8 +1,8 @@
 package com.group1.metadataservice.data;
 
-import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
-import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
-import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
+import com.group1.metadataservice.model.entity.baseconfig.BaseConfig;
+import com.group1.metadataservice.model.entity.baseconfig.ConfigType;
+import com.group1.metadataservice.repository.baseconfig.BaseConfigRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

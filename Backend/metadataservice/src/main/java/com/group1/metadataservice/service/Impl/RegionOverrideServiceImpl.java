@@ -2,9 +2,9 @@ package com.group1.metadataservice.service.Impl;
 
 import com.group1.metadataservice.common.exception.ApiException;
 import com.group1.metadataservice.common.exception.ErrorCode;
-import com.group1.metadataservice.model.entity.RegionOverride.RegionOverride;
-import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
-import com.group1.metadataservice.repository.RegionOverride.RegionOverrideRepository;
+import com.group1.metadataservice.model.entity.regionoverride.RegionOverride;
+import com.group1.metadataservice.repository.baseconfig.BaseConfigRepository;
+import com.group1.metadataservice.repository.regionoverride.RegionOverrideRepository;
 import com.group1.metadataservice.service.RegionOverrideService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

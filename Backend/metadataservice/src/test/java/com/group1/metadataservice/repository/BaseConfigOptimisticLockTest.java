@@ -1,8 +1,8 @@
 package com.group1.metadataservice.repository;
 
-import com.group1.metadataservice.model.entity.BaseConfig.BaseConfig;
-import com.group1.metadataservice.model.entity.BaseConfig.ConfigType;
-import com.group1.metadataservice.repository.BaseConfig.BaseConfigRepository;
+import com.group1.metadataservice.model.entity.baseconfig.BaseConfig;
+import com.group1.metadataservice.model.entity.baseconfig.ConfigType;
+import com.group1.metadataservice.repository.baseconfig.BaseConfigRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
