@@ -44,6 +44,12 @@
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
+        <!-- Spring Cloud Gateway (WebFlux) -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>
