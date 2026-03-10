@@ -1,12 +1,13 @@
 package com.group1.metadataservice.controller;
 
 import com.group1.metadataservice.common.config.MetadataKeyConfig;
-import com.group1.metadataservice.common.exception.ApiException;
-import com.group1.metadataservice.common.exception.ErrorCode;
 import com.group1.metadataservice.common.response.ApiResponse;
 import com.group1.metadataservice.common.response.PageResponse;
 import com.group1.metadataservice.model.dto.EffectiveConfigDTO;
 import com.group1.metadataservice.service.EffectiveConfigService;
+import com.group1.platform.errorcode.ErrorCode;
+import com.group1.platform.exception.BusinessException;
+import jakarta.transaction.SystemException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
@@ -33,8 +34,7 @@ public class ConfigController {
     ) {
         // Validate key format
         if (key == null || key.isBlank()) {
-            throw new ApiException(ErrorCode.INVALID_KEY,
-                    "Metadata key cannot be null or empty. Must match pattern: " + metadataKeyConfig.getKeyPattern());
+            throw new BusinessException(ErrorCode.FR_001);
         }
 
         // Lazy compile pattern from config
@@ -43,8 +43,7 @@ public class ConfigController {
         }
 
         if (!keyPattern.matcher(key).matches()) {
-            throw new ApiException(ErrorCode.INVALID_KEY,
-                    "Invalid metadata key format: " + key + ". Must match pattern: " + metadataKeyConfig.getKeyPattern());
+            throw new BusinessException(ErrorCode.SYS_001);
         }
 
         return ApiResponse.success(
