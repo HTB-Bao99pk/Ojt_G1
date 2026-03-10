@@ -1,0 +1,48 @@
+package com.group1.metadataservice.model.entity.franchise;
+
+import com.group1.metadataservice.infrastructure.persistence.base.BaseEntity;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+
+import java.util.UUID;
+
+@Entity
+@Table(name = "franchises", uniqueConstraints = @UniqueConstraint(columnNames = "franchiseCode"))
+@Data
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Franchise extends BaseEntity {
+
+    @Column(nullable = false)
+    private String franchiseName;
+
+    @Column(nullable = false, unique = true)
+    private String franchiseCode;
+
+    @Column(nullable = false)
+    private String address;
+
+    @Column(nullable = false)
+    private String region;
+
+    @Column(nullable = false)
+    private String timezone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private FranchiseStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OnboardingStatus onboardingStatus;
+
+    @Column(nullable = false)
+    private boolean featureFlags;
+
+    private UUID ownerId;
+
+    private String contactInfo;
+}
+

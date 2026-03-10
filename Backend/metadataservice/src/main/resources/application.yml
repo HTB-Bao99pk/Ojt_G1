@@ -12,6 +12,13 @@ spring:
       password: admin123
       roles: ADMIN
 
+  security1:
+    user:
+      name: manager
+      password: manager123
+      roles: MANAGER
+
+
   datasource:
     url: jdbc:sqlserver://localhost:1433;databaseName=metadata_db;encrypt=true;trustServerCertificate=true
     username: sa

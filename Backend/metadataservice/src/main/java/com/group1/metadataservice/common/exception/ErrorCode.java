@@ -24,7 +24,13 @@ public enum ErrorCode {
     CT_007_CONTRACT_DATE_OVERLAP(HttpStatus.BAD_REQUEST, "CT_007", "Contract date overlaps with existing contract"),
 
     // ===== FRANCHISE =====
-    FR_404_FRANCHISE_NOT_FOUND(HttpStatus.NOT_FOUND, "FR_404", "Franchise not found");
+    FR_404_FRANCHISE_NOT_FOUND(HttpStatus.NOT_FOUND, "FR_404", "Franchise not found"),
+
+    FRANCHISE_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "FR_006", "Franchise code already exists"),
+    INVALID_TIMEZONE(HttpStatus.BAD_REQUEST, "FR_007", "Timezone is not supported"),
+    OPERATIONAL_CONFIG_INCOMPLETE(HttpStatus.BAD_REQUEST, "FR_008", "Operational configuration incomplete"),
+    CANNOT_ACTIVATE_NO_ACTIVE_CONTRACT(HttpStatus.BAD_REQUEST, "FR_009", "Cannot activate franchise without active contract"),
+    INVALID_FRANCHISE_STATUS(HttpStatus.CONFLICT, "FR_010", "Invalid franchise status for this operation");
 
     private final HttpStatus status;
     private final String code;
