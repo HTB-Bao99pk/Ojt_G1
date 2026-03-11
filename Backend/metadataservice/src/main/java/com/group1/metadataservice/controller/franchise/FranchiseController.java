@@ -1,6 +1,7 @@
 package com.group1.metadataservice.controller.franchise;
 
 import com.group1.metadataservice.common.response.ApiResponse;
+import com.group1.metadataservice.model.dto.franchise.request.AssignFranchiseOwnerRequest;
 import com.group1.metadataservice.model.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.metadataservice.model.dto.franchise.request.SuspendFranchiseRequest;
 import com.group1.metadataservice.model.dto.franchise.request.UpdateFranchiseRequest;
@@ -124,5 +125,22 @@ public class FranchiseController {
         );
 
         return ApiResponse.success("Franchise suspended successfully.");
+    }
+
+    @PostMapping("/{franchiseId}/owner")
+    public ApiResponse<String> assignOwner(
+            @PathVariable UUID franchiseId,
+            @RequestBody AssignFranchiseOwnerRequest request
+    ) {
+
+        franchiseService.assignOwner(
+                franchiseId,
+                request.ownerId(),
+                request.role(),
+                request.effectiveDate(),
+                "admin"
+        );
+
+        return ApiResponse.success("Franchise owner assigned successfully.");
     }
 }

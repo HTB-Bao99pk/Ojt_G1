@@ -6,6 +6,7 @@ import com.group1.metadataservice.model.dto.franchise.response.FranchiseResponse
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,4 +27,7 @@ public interface FranchiseService {
     Page<FranchiseResponse> getAllByManager(UUID managerId, Pageable pageable);
 
     void suspend(UUID franchiseId, String reason, String suspendedBy);
+
+    void assignOwner(UUID franchiseId, UUID ownerId, String role,
+                     LocalDate effectiveDate, String assignedBy);
 }
