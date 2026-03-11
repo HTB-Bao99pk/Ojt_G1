@@ -25,4 +25,5 @@ public interface FranchiseService {
 
     Page<FranchiseResponse> getAllByManager(UUID managerId, Pageable pageable);
 
+    void suspend(UUID franchiseId, String reason, String suspendedBy);
 }
