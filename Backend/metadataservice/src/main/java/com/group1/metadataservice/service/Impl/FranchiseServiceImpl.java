@@ -4,6 +4,7 @@ import com.group1.metadataservice.common.exception.ApiException;
 import com.group1.metadataservice.common.exception.ErrorCode;
 import com.group1.metadataservice.event.franchise.FranchiseActivatedEvent;
 import com.group1.metadataservice.event.franchise.FranchiseCreatedEvent;
+import com.group1.metadataservice.event.franchise.FranchiseOwnerAssignedEvent;
 import com.group1.metadataservice.event.franchise.FranchiseSuspendedEvent;
 import com.group1.metadataservice.mapper.franchise.FranchiseMapper;
 import com.group1.metadataservice.model.dto.franchise.request.CreateFranchiseRequest;
@@ -28,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -217,18 +219,15 @@ public class FranchiseServiceImpl implements FranchiseService {
         Franchise franchise = franchiseRepository.findById(franchiseId)
                 .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
 
-        // Validation
         if (franchise.getStatus() != FranchiseStatus.LIVE) {
             throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
         }
 
         FranchiseStatus oldStatus = franchise.getStatus();
 
-        // Update status
         franchise.setStatus(FranchiseStatus.SUSPENDED);
         franchiseRepository.save(franchise);
 
-        // Disable operational features
         OperationalConfig config = configRepository
                 .findByFranchiseId(franchiseId)
                 .orElseThrow(() -> new ApiException(ErrorCode.OPERATIONAL_CONFIG_INCOMPLETE));
@@ -239,7 +238,6 @@ public class FranchiseServiceImpl implements FranchiseService {
 
         configRepository.save(config);
 
-        // Audit log
         auditRepository.save(
                 FranchiseAudit.builder()
                         .franchiseId(franchiseId)
@@ -251,12 +249,53 @@ public class FranchiseServiceImpl implements FranchiseService {
                         .build()
         );
 
-        // Emit event
         eventPublisher.publishEvent(
                 new FranchiseSuspendedEvent(
                         franchiseId,
                         reason,
                         suspendedBy,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Override
+    public void assignOwner(UUID franchiseId, UUID ownerId, String role, LocalDate effectiveDate, String assignedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (franchise.getOwnerId() != null) {
+            throw new ApiException(ErrorCode.FRANCHISE_ALREADY_HAS_OWNER);
+        }
+
+        if (effectiveDate.isBefore(LocalDate.now())) {
+            throw new ApiException(ErrorCode.INVALID_EFFECTIVE_DATE);
+        }
+
+        UUID oldOwner = franchise.getOwnerId();
+
+        franchise.setOwnerId(ownerId);
+
+        franchiseRepository.save(franchise);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("OWNER_ASSIGNMENT")
+                        .oldValue(oldOwner == null ? "null" : oldOwner.toString())
+                        .newValue(ownerId.toString())
+                        .changedBy(assignedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new FranchiseOwnerAssignedEvent(
+                        franchiseId,
+                        ownerId,
+                        role,
+                        effectiveDate,
+                        assignedBy,
                         LocalDateTime.now()
                 )
         );
