@@ -4,6 +4,7 @@ import com.group1.metadataservice.common.exception.ApiException;
 import com.group1.metadataservice.common.exception.ErrorCode;
 import com.group1.metadataservice.event.franchise.FranchiseActivatedEvent;
 import com.group1.metadataservice.event.franchise.FranchiseCreatedEvent;
+import com.group1.metadataservice.event.franchise.FranchiseSuspendedEvent;
 import com.group1.metadataservice.mapper.franchise.FranchiseMapper;
 import com.group1.metadataservice.model.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.metadataservice.model.dto.franchise.request.UpdateFranchiseRequest;
@@ -209,6 +210,56 @@ public class FranchiseServiceImpl implements FranchiseService {
                 .findByOwnerId(managerId, pageable);
 
         return franchises.map(franchiseMapper::toResponse);
+    }
+
+    @Override
+    public void suspend(UUID franchiseId, String reason, String suspendedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        // Validation
+        if (franchise.getStatus() != FranchiseStatus.LIVE) {
+            throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
+        }
+
+        FranchiseStatus oldStatus = franchise.getStatus();
+
+        // Update status
+        franchise.setStatus(FranchiseStatus.SUSPENDED);
+        franchiseRepository.save(franchise);
+
+        // Disable operational features
+        OperationalConfig config = configRepository
+                .findByFranchiseId(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.OPERATIONAL_CONFIG_INCOMPLETE));
+
+        config.setPosEnabled(false);
+        config.setOrderingEnabled(false);
+        config.setAutoOrderEnabled(false);
+
+        configRepository.save(config);
+
+        // Audit log
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("STATUS_CHANGE")
+                        .oldValue(oldStatus.name())
+                        .newValue(FranchiseStatus.SUSPENDED.name())
+                        .changedBy(suspendedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        // Emit event
+        eventPublisher.publishEvent(
+                new FranchiseSuspendedEvent(
+                        franchiseId,
+                        reason,
+                        suspendedBy,
+                        LocalDateTime.now()
+                )
+        );
     }
 
     @Override
