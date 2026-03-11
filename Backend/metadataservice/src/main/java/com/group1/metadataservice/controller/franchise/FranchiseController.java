@@ -1,10 +1,7 @@
 package com.group1.metadataservice.controller.franchise;
 
 import com.group1.metadataservice.common.response.ApiResponse;
-import com.group1.metadataservice.model.dto.franchise.request.AssignFranchiseOwnerRequest;
-import com.group1.metadataservice.model.dto.franchise.request.CreateFranchiseRequest;
-import com.group1.metadataservice.model.dto.franchise.request.SuspendFranchiseRequest;
-import com.group1.metadataservice.model.dto.franchise.request.UpdateFranchiseRequest;
+import com.group1.metadataservice.model.dto.franchise.request.*;
 import com.group1.metadataservice.model.dto.franchise.response.FranchiseResponse;
 import com.group1.metadataservice.service.FranchiseService;
 import jakarta.validation.Valid;
@@ -128,6 +125,7 @@ public class FranchiseController {
     }
 
     @PostMapping("/{franchiseId}/owner")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<String> assignOwner(
             @PathVariable UUID franchiseId,
             @RequestBody AssignFranchiseOwnerRequest request
@@ -142,5 +140,22 @@ public class FranchiseController {
         );
 
         return ApiResponse.success("Franchise owner assigned successfully.");
+    }
+
+    @PutMapping("/{franchiseId}/change-owner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void changeOwner(
+            @PathVariable UUID franchiseId,
+            @RequestBody ChangeFranchiseOwnerRequest request,
+            @RequestHeader("X-User") String changedBy
+    ) {
+
+        franchiseService.changeOwner(
+                franchiseId,
+                request.newOwnerId(),
+                request.role(),
+                request.effectiveDate(),
+                changedBy
+        );
     }
 }
