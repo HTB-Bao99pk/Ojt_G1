@@ -1,10 +1,10 @@
-package com.group1.app.metadata.dto;
+package com.group1.app.metadata.dto.franchisestaff;
 
 import com.group1.app.metadata.entity.franchise.Franchise;
 
 import java.util.UUID;
 
-public record FranchiseDto(
+public record FranchiseDTO(
         UUID franchiseId,
         String franchiseName,
         String franchiseCode,
@@ -13,8 +13,8 @@ public record FranchiseDto(
         String timezone,
         String status
 ) {
-    public static FranchiseDto from(Franchise f) {
-        return new FranchiseDto(
+    public static FranchiseDTO from(Franchise f) {
+        return new FranchiseDTO(
                 f.getId(),
                 f.getFranchiseName(),
                 f.getFranchiseCode(),

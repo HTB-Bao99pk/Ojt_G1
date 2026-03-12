@@ -3,7 +3,7 @@ package com.group1.app.metadata.service.impl;
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
 import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
-import com.group1.app.metadata.repository.BaseConfig.BaseConfigRepository;
+import com.group1.app.metadata.repository.baseconfig.BaseConfigRepository;
 import com.group1.app.metadata.service.BaseConfigService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

@@ -2,7 +2,7 @@ package com.group1.app.metadata.entity.franchise;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.group1.app.metadata.infrastructure.persistence.base.BaseEntity;
-import com.group1.app.metadata.entity.FranchiseStaff;
+import com.group1.app.metadata.entity.franchisestaff.FranchiseStaff;
 import com.group1.app.metadata.entity.brand.Brand;
 import jakarta.persistence.*;
 import lombok.*;

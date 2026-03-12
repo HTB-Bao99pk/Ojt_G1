@@ -3,7 +3,7 @@ package com.group1.app.metadata.controller.franchise;
 import com.group1.app.common.response.ApiResponse;
 import com.group1.app.metadata.dto.franchise.request.UpdateOpeningHoursRequest;
 import com.group1.app.metadata.dto.franchise.response.OpeningHourResponse;
-import com.group1.app.metadata.service.franchise.FranchiseOpeningHourService;
+import com.group1.app.metadata.service.FranchiseOpeningHourService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/franchises-service")
+@RequestMapping("/api/franchises-service/opening-hour")
 @RequiredArgsConstructor
 public class FranchiseOpeningHourController {
 

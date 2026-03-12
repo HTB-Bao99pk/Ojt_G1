@@ -1,4 +1,4 @@
-package com.group1.app.metadata.repository.BaseConfig;
+package com.group1.app.metadata.repository.baseconfig;
 
 import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
 import org.springframework.data.jpa.repository.JpaRepository;

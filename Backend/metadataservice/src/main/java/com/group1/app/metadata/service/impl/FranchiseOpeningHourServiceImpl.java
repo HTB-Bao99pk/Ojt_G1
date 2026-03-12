@@ -1,4 +1,4 @@
-package com.group1.app.metadata.service.franchise;
+package com.group1.app.metadata.service.impl;
 
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
@@ -10,6 +10,7 @@ import com.group1.app.metadata.entity.franchise.Franchise;
 import com.group1.app.metadata.entity.franchise.FranchiseOpeningHour;
 import com.group1.app.metadata.repository.franchise.FranchiseOpeningHourRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseRepository;
+import com.group1.app.metadata.service.FranchiseOpeningHourService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;

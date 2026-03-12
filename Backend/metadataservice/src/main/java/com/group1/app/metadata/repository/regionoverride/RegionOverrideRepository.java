@@ -1,4 +1,4 @@
-package com.group1.app.metadata.repository.RegionOverride;
+package com.group1.app.metadata.repository.regionoverride;
 
 import com.group1.app.metadata.entity.RegionOverride.RegionOverride;
 import org.springframework.data.jpa.repository.JpaRepository;

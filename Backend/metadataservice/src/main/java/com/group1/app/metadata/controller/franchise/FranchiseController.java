@@ -3,7 +3,7 @@ package com.group1.app.metadata.controller.franchise;
 import com.group1.app.common.response.ApiResponse;
 import com.group1.app.metadata.dto.franchise.request.*;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
-import com.group1.app.metadata.service.franchise.FranchiseService;
+import com.group1.app.metadata.service.FranchiseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/franchises")
+@RequestMapping("/api/franchise-service/franchises")
 @RequiredArgsConstructor
 public class FranchiseController {
 
