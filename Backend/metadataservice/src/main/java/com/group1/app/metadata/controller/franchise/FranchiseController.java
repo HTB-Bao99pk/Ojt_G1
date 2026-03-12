@@ -44,15 +44,15 @@ public class FranchiseController {
         );
     }
 
-        @GetMapping("/{id}/configuration")
-        @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-        public ApiResponse<com.group1.app.metadata.dto.franchise.response.FranchiseConfigurationResponse> getConfiguration(
-                        @PathVariable UUID id) {
+    @GetMapping("/{id}/configuration")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ApiResponse<com.group1.app.metadata.dto.franchise.response.FranchiseConfigurationResponse> getConfiguration(
+            @PathVariable UUID id) {
 
-                return ApiResponse.success(
-                                franchiseService.getConfiguration(id)
-                );
-        }
+        return ApiResponse.success(
+                franchiseService.getConfiguration(id)
+        );
+    }
 
     @PutMapping("/{id}/identity")
     @PreAuthorize("hasRole('ADMIN')")
@@ -167,5 +167,22 @@ public class FranchiseController {
                 request.effectiveDate(),
                 changedBy
         );
+    }
+
+    @PostMapping("/{franchiseId}/menu-profile")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> assignMenuProfile(
+            @PathVariable UUID franchiseId,
+            @Valid @RequestBody AssignMenuProfileRequest request,
+            Authentication authentication
+    ) {
+
+        franchiseService.assignMenuProfile(
+                franchiseId,
+                request.menuProfileId(),
+                getCurrentUser(authentication)
+        );
+
+        return ApiResponse.success("Menu profile assigned successfully.");
     }
 }

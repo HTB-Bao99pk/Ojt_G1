@@ -44,7 +44,7 @@ public class FranchiseServiceImpl implements FranchiseService {
     FranchiseAuditRepository auditRepository;
     ContractRepository contractRepository;
     FranchiseMapper franchiseMapper;
-        com.group1.app.metadata.repository.franchise.FranchiseOpeningHourRepository openingHourRepository;
+    com.group1.app.metadata.repository.franchise.FranchiseOpeningHourRepository openingHourRepository;
     ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -390,5 +390,47 @@ public class FranchiseServiceImpl implements FranchiseService {
                 .orderingEnabled(config.isOrderingEnabled())
                 .autoOrderEnabled(config.isAutoOrderEnabled())
                 .build();
+    }
+
+    @Override
+    public void assignMenuProfile(UUID franchiseId, UUID menuProfileId, String assignedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        OperationalConfig config = configRepository
+                .findByFranchiseId(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.OPERATIONAL_CONFIG_INCOMPLETE));
+
+        UUID previousMenuProfile = config.getMenuProfileId();
+
+        if (previousMenuProfile == null && franchise.getStatus() == FranchiseStatus.LIVE) {
+            throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
+        }
+
+        config.setMenuProfileId(menuProfileId);
+        config.setMenuProfileAssigned(true);
+
+        configRepository.save(config);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("MENU_PROFILE_ASSIGNMENT")
+                        .oldValue(previousMenuProfile == null ? "null" : previousMenuProfile.toString())
+                        .newValue(menuProfileId.toString())
+                        .changedBy(assignedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new MenuProfileAssignedEvent(
+                        franchiseId,
+                        menuProfileId,
+                        previousMenuProfile,
+                        assignedBy,
+                        LocalDateTime.now()
+                )
+        );
     }
 }
