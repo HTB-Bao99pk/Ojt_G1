@@ -31,5 +31,8 @@ public class OperationalConfig {
     private boolean orderingEnabled;
 
     private boolean autoOrderEnabled;
+
+    @Column(name = "menu_profile_id")
+    private UUID menuProfileId;
 }
 
