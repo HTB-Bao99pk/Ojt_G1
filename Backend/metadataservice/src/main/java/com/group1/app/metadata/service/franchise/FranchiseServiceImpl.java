@@ -4,6 +4,7 @@ import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
 import com.group1.app.metadata.event.franchise.FranchiseActivatedEvent;
 import com.group1.app.metadata.event.franchise.FranchiseCreatedEvent;
+import com.group1.app.metadata.event.franchise.FranchiseOwnerAssignedEvent;
 import com.group1.app.metadata.event.franchise.FranchiseSuspendedEvent;
 import com.group1.app.metadata.mapper.franchise.FranchiseMapper;
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
@@ -27,6 +28,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -251,6 +253,48 @@ public class FranchiseServiceImpl implements FranchiseService {
                         franchiseId,
                         reason,
                         suspendedBy,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Override
+    public void assignOwner(UUID franchiseId, UUID ownerId, String role, LocalDate effectiveDate, String assignedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (franchise.getOwnerId() != null) {
+            throw new ApiException(ErrorCode.FRANCHISE_ALREADY_HAS_OWNER);
+        }
+
+        if (effectiveDate.isBefore(LocalDate.now())) {
+            throw new ApiException(ErrorCode.INVALID_EFFECTIVE_DATE);
+        }
+
+        UUID oldOwner = franchise.getOwnerId();
+
+        franchise.setOwnerId(ownerId);
+
+        franchiseRepository.save(franchise);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("OWNER_ASSIGNMENT")
+                        .oldValue(oldOwner == null ? "null" : oldOwner.toString())
+                        .newValue(ownerId.toString())
+                        .changedBy(assignedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new FranchiseOwnerAssignedEvent(
+                        franchiseId,
+                        ownerId,
+                        role,
+                        effectiveDate,
+                        assignedBy,
                         LocalDateTime.now()
                 )
         );

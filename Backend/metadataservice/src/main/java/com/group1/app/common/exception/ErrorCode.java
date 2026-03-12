@@ -31,6 +31,8 @@ public enum ErrorCode {
     OPERATIONAL_CONFIG_INCOMPLETE(HttpStatus.BAD_REQUEST, "FR_008", "Operational configuration incomplete"),
     CANNOT_ACTIVATE_NO_ACTIVE_CONTRACT(HttpStatus.BAD_REQUEST, "FR_009", "Cannot activate franchise without active contract"),
     INVALID_FRANCHISE_STATUS(HttpStatus.CONFLICT, "FR_010", "Invalid franchise status for this operation"),
+    FRANCHISE_ALREADY_HAS_OWNER(HttpStatus.CONFLICT, "FR_011", "Franchise already has an active owner"),
+    INVALID_EFFECTIVE_DATE(HttpStatus.BAD_REQUEST, "FR_012", "Effective date cannot be in the past"),
 
     // ===== OPENING HOURS =====
     OH_001_BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "OH_001", "Brand not found for franchise"),
