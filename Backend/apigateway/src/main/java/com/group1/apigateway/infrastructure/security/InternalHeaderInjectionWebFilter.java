@@ -27,6 +27,7 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
 
     public static final String HEADER_USER_ID = "X-User-Id";
     public static final String HEADER_USER_ROLE = "X-User-Role";
+    public static final String HEADER_USER_NAME = "X-User-Name";   // thêm
 
     @Value("${spring.application.name:api-gateway}")
     private String serviceName;
@@ -61,6 +62,7 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
 
                     String userId = extractUserId(claims);
                     String role = extractRole(claims, jwtAuth);
+                    String name = extractName(claims);
 
                     if (isBlank(userId)) {
                         return forbidden(exchange, "Missing required claim: userId/sub");
@@ -70,11 +72,16 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
                         return forbidden(exchange, "Missing required claim: role/roles/authorities");
                     }
 
+                    if (isBlank(name)) {
+                        return forbidden(exchange, "Missing required claim: name");
+                    }
+
                     // Inject headers
                     ServerWebExchange mutatedExchange = exchange.mutate()
                             .request(builder -> builder.headers(headers -> {
                                 headers.set(HEADER_USER_ID, userId);
                                 headers.set(HEADER_USER_ROLE, role);
+                                headers.set(HEADER_USER_NAME, name);
                             }))
                             .build();
 
@@ -86,6 +93,23 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
                     return chain.filter(mutatedExchange);
                 })
                 .switchIfEmpty(chain.filter(exchange));
+    }
+
+    // ================== Extract Name ==================
+
+    private String extractName(Map<String, Object> claims) {
+
+        Object name = claims.get("name");
+        if (name != null) {
+            return String.valueOf(name);
+        }
+
+        Object displayName = claims.get("displayName");
+        if (displayName != null) {
+            return String.valueOf(displayName);
+        }
+
+        return null;
     }
 
     // ================== Extract UserId ==================

@@ -14,4 +14,13 @@ public class WebClientConfig {
                 .build();
     }
 
+    @Bean
+    public WebClient warehouseWebClient(
+            @org.springframework.beans.factory.annotation.Value("${internal.services.warehouse-service:http://localhost:8085}") String warehouseServiceUrl
+    ) {
+        return WebClient.builder()
+                .baseUrl(warehouseServiceUrl)
+                .build();
+    }
+
 }

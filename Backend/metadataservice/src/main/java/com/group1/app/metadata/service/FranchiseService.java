@@ -10,6 +10,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import com.group1.app.metadata.dto.franchise.response.FranchiseConfigurationResponse;
+
 public interface FranchiseService {
 
     FranchiseResponse create(CreateFranchiseRequest request);
@@ -31,4 +33,8 @@ public interface FranchiseService {
     void assignOwner(UUID franchiseId, UUID ownerId, String role, LocalDate effectiveDate, String assignedBy);
 
     void changeOwner(UUID franchiseId, UUID newOwnerId, String role, LocalDate effectiveDate, String changedBy);
+
+    FranchiseConfigurationResponse getConfiguration(UUID franchiseId);
+
+    void assignMenuProfile(UUID franchiseId, UUID menuProfileId, String assignedBy);
 }
