@@ -28,7 +28,6 @@ public class DefaultConfigSeeder {
             );
         };
     }
-
     private void seedIfMissing(String key,
                                String description,
                                String group,
