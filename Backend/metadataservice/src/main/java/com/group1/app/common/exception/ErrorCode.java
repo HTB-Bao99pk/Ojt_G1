@@ -47,7 +47,13 @@ public enum ErrorCode {
     FS_003_FRANCHISE_SUSPENDED(HttpStatus.CONFLICT, "FS_003", "Franchise is suspended"),
     FS_004_MAPPING_NOT_FOUND(HttpStatus.NOT_FOUND, "FS_004", "Franchise-staff mapping not found"),
     FS_005_INVALID_STAFF_ID(HttpStatus.BAD_REQUEST, "FS_005", "Invalid staff id"),
-    FS_006_STAFF_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "FS_006", "Staff service unavailable");
+    FS_006_STAFF_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "FS_006", "Staff service unavailable"),
+
+    // ===== WAREHOUSE MAPPING =====
+    WM_001_WAREHOUSE_NOT_FOUND(HttpStatus.NOT_FOUND, "WM_001", "Warehouse not found"),
+    WM_002_WAREHOUSE_MAPPING_NOT_FOUND(HttpStatus.NOT_FOUND, "WM_002", "Warehouse mapping not found"),
+    WM_003_ACTIVE_WAREHOUSE_MAPPING_EXISTS(HttpStatus.CONFLICT, "WM_003", "Active warehouse mapping already exists"),
+    WM_004_WAREHOUSE_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "WM_004", "Warehouse service unavailable");
 
 
     private final HttpStatus status;

@@ -44,6 +44,7 @@ public class FranchiseServiceImpl implements FranchiseService {
     FranchiseAuditRepository auditRepository;
     ContractRepository contractRepository;
     FranchiseMapper franchiseMapper;
+        com.group1.app.metadata.repository.franchise.FranchiseOpeningHourRepository openingHourRepository;
     ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -355,5 +356,39 @@ public class FranchiseServiceImpl implements FranchiseService {
         return franchises.stream()
                 .map(franchiseMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.group1.app.metadata.dto.franchise.response.FranchiseConfigurationResponse getConfiguration(UUID franchiseId) {
+
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        OperationalConfig config = configRepository
+                .findByFranchiseId(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.OPERATIONAL_CONFIG_INCOMPLETE));
+
+        java.util.List<com.group1.app.metadata.dto.franchise.response.OpeningHourResponse> openingHours =
+                openingHourRepository.findByFranchise_Id(franchiseId)
+                        .stream()
+                        .map(hour -> new com.group1.app.metadata.dto.franchise.response.OpeningHourResponse(
+                                franchiseId,
+                                hour.getDayOfWeek(),
+                                hour.getOpenTime(),
+                                hour.getCloseTime(),
+                                hour.getIsClosed()
+                        ))
+                        .toList();
+
+        return com.group1.app.metadata.dto.franchise.response.FranchiseConfigurationResponse.builder()
+                .featureFlags(franchise.isFeatureFlags())
+                .openingHours(openingHours)
+                .menuProfileAssigned(config.isMenuProfileAssigned())
+                .warehouseMappingConfigured(config.isWarehouseMappingConfigured())
+                .posEnabled(config.isPosEnabled())
+                .orderingEnabled(config.isOrderingEnabled())
+                .autoOrderEnabled(config.isAutoOrderEnabled())
+                .build();
     }
 }
