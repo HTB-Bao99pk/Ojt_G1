@@ -8,9 +8,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class WebClientConfig {
 
     @Bean
-    public WebClient staffWebClient() {
+    public WebClient webClient() {
         return WebClient.builder()
-                .baseUrl("https://microservice-dvqh.onrender.com")
+                .baseUrl("https://microservice-1-7foh.onrender.com")
                 .build();
     }
 

@@ -11,4 +11,5 @@ public interface FranchiseStaffService {
     FranchiseStaff assignStaff(UUID franchiseId, String staffId);
     StaffWithFranchisesResponse getFranchiseByStaffId(String staffId);
     List<FranchiseStaff> getAllByFranchiseId(UUID franchiseId);
+    void removeStaff(UUID franchiseId, String staffId);
 }

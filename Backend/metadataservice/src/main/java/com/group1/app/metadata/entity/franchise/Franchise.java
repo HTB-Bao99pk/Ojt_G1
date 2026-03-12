@@ -13,7 +13,8 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "franchises", uniqueConstraints = @UniqueConstraint(columnNames = "franchiseCode"))
-@Data
+@Getter
+@Setter
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -45,6 +46,7 @@ public class Franchise extends BaseEntity {
     @Column(nullable = false)
     private boolean featureFlags;
 
+    @Column(columnDefinition = "CHAR(36)")
     private UUID ownerId;
 
     private String contactInfo;
@@ -53,7 +55,7 @@ public class Franchise extends BaseEntity {
     @JoinColumn(name = "brand_id")
     private Brand brand;
 
-    @OneToMany(mappedBy = "franchise", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "franchise", fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<FranchiseStaff> franchiseStaffs;
 

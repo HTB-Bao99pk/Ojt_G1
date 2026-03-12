@@ -1,6 +1,7 @@
 package com.group1.app.metadata.entity.franchisestaff;
 
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.group1.app.metadata.infrastructure.persistence.base.BaseEntity;
 import com.group1.app.metadata.entity.franchise.Franchise;
 import jakarta.persistence.*;
@@ -34,5 +35,6 @@ public class FranchiseStaff extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "franchise_id", nullable = false)
+    @JsonBackReference
     private Franchise franchise;
 }

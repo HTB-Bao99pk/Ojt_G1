@@ -20,4 +20,10 @@ public interface FranchiseStaffRepository extends JpaRepository<FranchiseStaff, 
             String staffId,
             FranchiseStaffStatus status
     );
+
+    Optional<FranchiseStaff> findByStaffIdAndFranchiseIdAndStatus(
+            String staffId,
+            UUID franchiseId,
+            FranchiseStaffStatus status
+    );
 }
