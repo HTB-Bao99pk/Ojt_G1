@@ -1,4 +1,4 @@
-package com.group1.app.metadata.entity.BaseConfig;
+package com.group1.app.metadata.entity.baseconfig;
 
 public enum ConfigType {
     STRING,

@@ -1,6 +1,6 @@
 package com.group1.app.metadata.service;
 
-import com.group1.app.metadata.entity.RegionOverride.RegionOverride;
+import com.group1.app.metadata.entity.regionoverride.RegionOverride;
 
 import java.util.Optional;
 

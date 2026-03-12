@@ -10,13 +10,11 @@ import com.group1.app.metadata.entity.franchisestaff.FranchiseStaff;
 import com.group1.app.metadata.entity.franchisestaff.FranchiseStaffStatus;
 import com.group1.app.metadata.event.franchise.franchisestaff.StaffAssignedToFranchiseEvent;
 import com.group1.app.metadata.event.franchise.franchisestaff.StaffRemovedFromFranchiseEvent;
-import com.group1.app.metadata.infrastructure.StaffClient;
 import com.group1.app.metadata.mapper.staff.StaffMapper;
 import com.group1.app.metadata.repository.franchise.FranchiseRepository;
 import com.group1.app.metadata.repository.franchisestaff.FranchiseStaffRepository;
 import com.group1.app.metadata.service.FranchiseStaffService;
 import com.group1.app.shift.entity.Staff;
-import com.group1.app.shift.exception.AppException;
 import com.group1.app.shift.repository.StaffRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -25,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service

@@ -1,8 +1,8 @@
 package com.group1.app.metadata.service.impl;
 
 import com.group1.app.metadata.dto.EffectiveConfigDTO;
-import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
-import com.group1.app.metadata.entity.RegionOverride.RegionOverride;
+import com.group1.app.metadata.entity.baseconfig.BaseConfig;
+import com.group1.app.metadata.entity.regionoverride.RegionOverride;
 import com.group1.app.metadata.service.ConfigMergeService;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

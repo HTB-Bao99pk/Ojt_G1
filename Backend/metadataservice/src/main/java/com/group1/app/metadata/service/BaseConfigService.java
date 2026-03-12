@@ -1,6 +1,6 @@
 package com.group1.app.metadata.service;
 
-import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
+import com.group1.app.metadata.entity.baseconfig.BaseConfig;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
