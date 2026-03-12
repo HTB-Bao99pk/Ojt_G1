@@ -1,8 +1,7 @@
 package com.group1.app.metadata.controller.franchise;
 
 import com.group1.app.common.response.ApiResponse;
-import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
-import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
+import com.group1.app.metadata.dto.franchise.request.*;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.service.FranchiseService;
 import jakarta.validation.Valid;
@@ -106,6 +105,57 @@ public class FranchiseController {
     public ApiResponse<List<FranchiseResponse>> getAll() {
         return ApiResponse.success(
                 franchiseService.getAll()
+        );
+    }
+
+    @PutMapping("/{id}/suspend")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> suspendFranchise(
+            @PathVariable UUID id,
+            @Valid @RequestBody SuspendFranchiseRequest request,
+            Authentication authentication) {
+
+        franchiseService.suspend(
+                id,
+                request.reason(),
+                getCurrentUser(authentication)
+        );
+
+        return ApiResponse.success("Franchise suspended successfully.");
+    }
+
+    @PostMapping("/{franchiseId}/owner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> assignOwner(
+            @PathVariable UUID franchiseId,
+            @RequestBody AssignFranchiseOwnerRequest request
+    ) {
+
+        franchiseService.assignOwner(
+                franchiseId,
+                request.ownerId(),
+                request.role(),
+                request.effectiveDate(),
+                "admin"
+        );
+
+        return ApiResponse.success("Franchise owner assigned successfully.");
+    }
+
+    @PutMapping("/{franchiseId}/change-owner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void changeOwner(
+            @PathVariable UUID franchiseId,
+            @RequestBody ChangeFranchiseOwnerRequest request,
+            @RequestHeader("X-User") String changedBy
+    ) {
+
+        franchiseService.changeOwner(
+                franchiseId,
+                request.newOwnerId(),
+                request.role(),
+                request.effectiveDate(),
+                changedBy
         );
     }
 }

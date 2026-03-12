@@ -25,5 +25,11 @@ public class OperationalConfig {
     private boolean menuProfileAssigned;
 
     private boolean warehouseMappingConfigured;
+
+    private boolean posEnabled;
+
+    private boolean orderingEnabled;
+
+    private boolean autoOrderEnabled;
 }
 
