@@ -30,4 +30,6 @@ public interface FranchiseService {
     void suspend(UUID franchiseId, String reason, String suspendedBy);
 
     void assignOwner(UUID franchiseId, UUID ownerId, String role, LocalDate effectiveDate, String assignedBy);
+
+    void changeOwner(UUID franchiseId, UUID newOwnerId, String role, LocalDate effectiveDate, String changedBy);
 }

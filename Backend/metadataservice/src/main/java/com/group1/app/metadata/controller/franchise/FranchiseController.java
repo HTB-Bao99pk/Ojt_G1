@@ -1,10 +1,7 @@
 package com.group1.app.metadata.controller.franchise;
 
 import com.group1.app.common.response.ApiResponse;
-import com.group1.app.metadata.dto.franchise.request.AssignFranchiseOwnerRequest;
-import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
-import com.group1.app.metadata.dto.franchise.request.SuspendFranchiseRequest;
-import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
+import com.group1.app.metadata.dto.franchise.request.*;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.service.franchise.FranchiseService;
 import jakarta.validation.Valid;
@@ -143,5 +140,22 @@ public class FranchiseController {
         );
 
         return ApiResponse.success("Franchise owner assigned successfully.");
+    }
+
+    @PutMapping("/{franchiseId}/change-owner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void changeOwner(
+            @PathVariable UUID franchiseId,
+            @RequestBody ChangeFranchiseOwnerRequest request,
+            @RequestHeader("X-User") String changedBy
+    ) {
+
+        franchiseService.changeOwner(
+                franchiseId,
+                request.newOwnerId(),
+                request.role(),
+                request.effectiveDate(),
+                changedBy
+        );
     }
 }

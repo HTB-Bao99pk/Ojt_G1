@@ -2,10 +2,7 @@ package com.group1.app.metadata.service.franchise;
 
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
-import com.group1.app.metadata.event.franchise.FranchiseActivatedEvent;
-import com.group1.app.metadata.event.franchise.FranchiseCreatedEvent;
-import com.group1.app.metadata.event.franchise.FranchiseOwnerAssignedEvent;
-import com.group1.app.metadata.event.franchise.FranchiseSuspendedEvent;
+import com.group1.app.metadata.event.franchise.*;
 import com.group1.app.metadata.mapper.franchise.FranchiseMapper;
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
@@ -295,6 +292,53 @@ public class FranchiseServiceImpl implements FranchiseService {
                         role,
                         effectiveDate,
                         assignedBy,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Override
+    public void changeOwner(UUID franchiseId, UUID newOwnerId, String role, LocalDate effectiveDate, String changedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (franchise.getOwnerId() == null) {
+            throw new ApiException(ErrorCode.FRANCHISE_HAS_NO_OWNER);
+        }
+
+        UUID oldOwner = franchise.getOwnerId();
+
+        if (oldOwner.equals(newOwnerId)) {
+            throw new ApiException(ErrorCode.INVALID_OWNER_TRANSFER);
+        }
+
+        if (effectiveDate.isBefore(LocalDate.now())) {
+            throw new ApiException(ErrorCode.INVALID_EFFECTIVE_DATE);
+        }
+
+        franchise.setOwnerId(newOwnerId);
+
+        franchiseRepository.save(franchise);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("OWNER_TRANSFER")
+                        .oldValue(oldOwner.toString())
+                        .newValue(newOwnerId.toString())
+                        .changedBy(changedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new FranchiseOwnershipTransferredEvent(
+                        franchiseId,
+                        oldOwner,
+                        newOwnerId,
+                        role,
+                        effectiveDate,
+                        changedBy,
                         LocalDateTime.now()
                 )
         );
