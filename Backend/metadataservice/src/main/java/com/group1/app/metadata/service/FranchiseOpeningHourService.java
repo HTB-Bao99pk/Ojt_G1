@@ -1,4 +1,4 @@
-package com.group1.app.metadata.service.franchise;
+package com.group1.app.metadata.service;
 
 import com.group1.app.metadata.dto.franchise.request.UpdateOpeningHoursRequest;
 import com.group1.app.metadata.dto.franchise.response.OpeningHourResponse;

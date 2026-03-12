@@ -1,4 +1,4 @@
-package com.group1.app.metadata.service.contract;
+package com.group1.app.metadata.service.impl;
 
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
@@ -18,6 +18,7 @@ import com.group1.app.metadata.entity.contract.ContractAudit;
 import com.group1.app.metadata.entity.contract.ContractStatus;
 import com.group1.app.metadata.repository.contract.ContractAuditRepository;
 import com.group1.app.metadata.repository.contract.ContractRepository;
+import com.group1.app.metadata.service.ContractService;
 import com.group1.app.metadata.service.EffectiveConfigService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

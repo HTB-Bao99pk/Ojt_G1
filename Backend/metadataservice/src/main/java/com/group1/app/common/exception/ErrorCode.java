@@ -35,7 +35,16 @@ public enum ErrorCode {
     // ===== OPENING HOURS =====
     OH_001_BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "OH_001", "Brand not found for franchise"),
     OH_002_INVALID_TIME_RANGE(HttpStatus.BAD_REQUEST, "OH_002", "Close time must be after open time"),
-    OH_003_EXCEEDS_MAX_HOURS(HttpStatus.BAD_REQUEST, "OH_003", "Opening hours exceed brand maximum hours per day");
+    OH_003_EXCEEDS_MAX_HOURS(HttpStatus.BAD_REQUEST, "OH_003", "Opening hours exceed brand maximum hours per day"),
+
+    // ===== FRANCHISE STAFF =====
+    FS_001_STAFF_NOT_FOUND(HttpStatus.NOT_FOUND, "FS_001", "Staff not found"),
+    FS_002_STAFF_ALREADY_ASSIGNED(HttpStatus.CONFLICT, "FS_002", "Staff already assigned to a franchise"),
+    FS_003_FRANCHISE_SUSPENDED(HttpStatus.CONFLICT, "FS_003", "Franchise is suspended"),
+    FS_004_MAPPING_NOT_FOUND(HttpStatus.NOT_FOUND, "FS_004", "Franchise-staff mapping not found"),
+    FS_005_INVALID_STAFF_ID(HttpStatus.BAD_REQUEST, "FS_005", "Invalid staff id"),
+    FS_006_STAFF_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "FS_006", "Staff service unavailable");
+
 
     private final HttpStatus status;
     private final String code;

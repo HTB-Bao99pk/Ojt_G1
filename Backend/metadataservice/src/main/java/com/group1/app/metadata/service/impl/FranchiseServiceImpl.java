@@ -1,4 +1,4 @@
-package com.group1.app.metadata.service.franchise;
+package com.group1.app.metadata.service.impl;
 
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
@@ -17,6 +17,7 @@ import com.group1.app.metadata.repository.contract.ContractRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseAuditRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseRepository;
 import com.group1.app.metadata.repository.franchise.OperationalConfigRepository;
+import com.group1.app.metadata.service.FranchiseService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

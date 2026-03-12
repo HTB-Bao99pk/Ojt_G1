@@ -2,7 +2,7 @@ package com.group1.app.metadata.bootstrap;
 
 import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
 import com.group1.app.metadata.entity.BaseConfig.ConfigType;
-import com.group1.app.metadata.repository.BaseConfig.BaseConfigRepository;
+import com.group1.app.metadata.repository.baseconfig.BaseConfigRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationRunner;
@@ -36,7 +36,7 @@ public class DefaultConfigSeeder {
                                String value) {
 
         if (baseConfigRepository.existsByConfigKey(key)) {
-            log.info("BaseConfig already exists, skipping seed: key={}", key);
+            log.info("baseconfig already exists, skipping seed: key={}", key);
             return;
         }
 
@@ -49,6 +49,6 @@ public class DefaultConfigSeeder {
                 .build();
 
         baseConfigRepository.save(cfg);
-        log.info("Seeded BaseConfig: key={}, value={}", key, value);
+        log.info("Seeded baseconfig: key={}, value={}", key, value);
     }
 }

@@ -2,7 +2,7 @@ package com.group1.app.metadata.repository;
 
 import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
 import com.group1.app.metadata.entity.BaseConfig.ConfigType;
-import com.group1.app.metadata.repository.BaseConfig.BaseConfigRepository;
+import com.group1.app.metadata.repository.baseconfig.BaseConfigRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

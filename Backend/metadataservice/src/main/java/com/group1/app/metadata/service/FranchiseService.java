@@ -1,11 +1,10 @@
-package com.group1.app.metadata.service.franchise;
+package com.group1.app.metadata.service;
 
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.UUID;

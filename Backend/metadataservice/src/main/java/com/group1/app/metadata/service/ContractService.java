@@ -1,4 +1,4 @@
-package com.group1.app.metadata.service.contract;
+package com.group1.app.metadata.service;
 
 import com.group1.app.metadata.dto.contract.request.CreateContractRequest;
 import com.group1.app.metadata.dto.contract.request.RenewContractRequest;

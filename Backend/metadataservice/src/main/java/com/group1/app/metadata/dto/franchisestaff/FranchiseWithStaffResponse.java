@@ -1,4 +1,4 @@
-package com.group1.app.metadata.dto;
+package com.group1.app.metadata.dto.franchisestaff;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.group1.app.metadata.entity.franchise.Franchise;

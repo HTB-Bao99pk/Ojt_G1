@@ -9,7 +9,7 @@ import com.group1.app.metadata.dto.contract.response.CreateContractResponse;
 import com.group1.app.metadata.dto.contract.response.RenewContractResponse;
 import com.group1.app.metadata.dto.contract.response.TerminateContractResponse;
 import com.group1.app.metadata.entity.contract.Contract;
-import com.group1.app.metadata.service.contract.ContractService;
+import com.group1.app.metadata.service.ContractService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/contracts")
+@RequestMapping("/api/franchise-service/contracts")
 @RequiredArgsConstructor
 public class ContractController {
 

@@ -2,7 +2,7 @@ package com.group1.app.metadata.data;
 
 import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
 import com.group1.app.metadata.entity.BaseConfig.ConfigType;
-import com.group1.app.metadata.repository.BaseConfig.BaseConfigRepository;
+import com.group1.app.metadata.repository.baseconfig.BaseConfigRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
