@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -87,9 +89,9 @@ public class FranchiseController {
     }
 
     @GetMapping("/manager")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasRole('FRANCHISE_MANAGER')")
     public ApiResponse<Page<FranchiseResponse>> getMyFranchises(
-            Authentication authentication,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
@@ -103,7 +105,7 @@ public class FranchiseController {
                 Sort.by("createdAt").descending()
         );
 
-        UUID managerId = UUID.fromString(authentication.getName());
+        UUID managerId = UUID.fromString(jwt.getClaimAsString("userId"));
 
         return ApiResponse.success(
                 franchiseService.getAllByManager(managerId, pageable)

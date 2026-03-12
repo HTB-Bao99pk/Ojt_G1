@@ -38,6 +38,6 @@ public abstract class BaseEntity {
     private LocalDateTime updatedAt;
 
     @Version
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Long version;
 }
