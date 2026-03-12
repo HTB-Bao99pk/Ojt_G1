@@ -4,6 +4,7 @@ import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
 import com.group1.app.metadata.event.franchise.FranchiseActivatedEvent;
 import com.group1.app.metadata.event.franchise.FranchiseCreatedEvent;
+import com.group1.app.metadata.event.franchise.FranchiseSuspendedEvent;
 import com.group1.app.metadata.mapper.franchise.FranchiseMapper;
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
@@ -208,6 +209,51 @@ public class FranchiseServiceImpl implements FranchiseService {
                 .findByOwnerId(managerId, pageable);
 
         return franchises.map(franchiseMapper::toResponse);
+    }
+
+    @Override
+    public void suspend(UUID franchiseId, String reason, String suspendedBy) {
+        Franchise franchise = franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (franchise.getStatus() != FranchiseStatus.LIVE) {
+            throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
+        }
+
+        FranchiseStatus oldStatus = franchise.getStatus();
+
+        franchise.setStatus(FranchiseStatus.SUSPENDED);
+        franchiseRepository.save(franchise);
+
+        OperationalConfig config = configRepository
+                .findByFranchiseId(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.OPERATIONAL_CONFIG_INCOMPLETE));
+
+        config.setPosEnabled(false);
+        config.setOrderingEnabled(false);
+        config.setAutoOrderEnabled(false);
+
+        configRepository.save(config);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchiseId)
+                        .fieldChanged("STATUS_CHANGE")
+                        .oldValue(oldStatus.name())
+                        .newValue(FranchiseStatus.SUSPENDED.name())
+                        .changedBy(suspendedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new FranchiseSuspendedEvent(
+                        franchiseId,
+                        reason,
+                        suspendedBy,
+                        LocalDateTime.now()
+                )
+        );
     }
 
     @Override

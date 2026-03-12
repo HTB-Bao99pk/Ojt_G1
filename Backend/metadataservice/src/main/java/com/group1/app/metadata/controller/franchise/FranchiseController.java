@@ -2,6 +2,7 @@ package com.group1.app.metadata.controller.franchise;
 
 import com.group1.app.common.response.ApiResponse;
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
+import com.group1.app.metadata.dto.franchise.request.SuspendFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.service.franchise.FranchiseService;
@@ -107,5 +108,21 @@ public class FranchiseController {
         return ApiResponse.success(
                 franchiseService.getAll()
         );
+    }
+
+    @PutMapping("/{id}/suspend")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> suspendFranchise(
+            @PathVariable UUID id,
+            @Valid @RequestBody SuspendFranchiseRequest request,
+            Authentication authentication) {
+
+        franchiseService.suspend(
+                id,
+                request.reason(),
+                getCurrentUser(authentication)
+        );
+
+        return ApiResponse.success("Franchise suspended successfully.");
     }
 }
