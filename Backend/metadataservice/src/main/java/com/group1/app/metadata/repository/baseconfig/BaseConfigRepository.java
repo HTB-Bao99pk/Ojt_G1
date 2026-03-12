@@ -1,6 +1,6 @@
 package com.group1.app.metadata.repository.baseconfig;
 
-import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
+import com.group1.app.metadata.entity.baseconfig.BaseConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

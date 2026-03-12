@@ -1,12 +1,12 @@
 package com.group1.app.metadata.dto.franchisestaff;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.group1.app.shift.dto.response.StaffResponse;
 
 import java.util.List;
 
 public record StaffWithFranchisesResponse(
 
-        JsonNode staff,
+        StaffResponse staff,
 
         List<FranchiseDTO> franchises
 

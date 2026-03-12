@@ -53,7 +53,11 @@ public enum ErrorCode {
     WM_001_WAREHOUSE_NOT_FOUND(HttpStatus.NOT_FOUND, "WM_001", "Warehouse not found"),
     WM_002_WAREHOUSE_MAPPING_NOT_FOUND(HttpStatus.NOT_FOUND, "WM_002", "Warehouse mapping not found"),
     WM_003_ACTIVE_WAREHOUSE_MAPPING_EXISTS(HttpStatus.CONFLICT, "WM_003", "Active warehouse mapping already exists"),
-    WM_004_WAREHOUSE_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "WM_004", "Warehouse service unavailable");
+    WM_004_WAREHOUSE_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "WM_004", "Warehouse service unavailable"),
+
+    // ==== SUPPLIER MAPPING ====
+    SUPPLIER_NOT_FOUND(HttpStatus.NOT_FOUND, "SP_001", "Supplier not found"),
+    SUPPLIER_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "SP_002", "Supplier service unavailable");
 
 
     private final HttpStatus status;

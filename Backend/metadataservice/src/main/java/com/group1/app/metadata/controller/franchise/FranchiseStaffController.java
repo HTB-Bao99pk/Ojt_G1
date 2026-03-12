@@ -1,11 +1,11 @@
 package com.group1.app.metadata.controller.franchise;
 
 import com.group1.app.common.response.ApiResponse;
+import com.group1.app.metadata.dto.franchisestaff.AssignStaffRequest;
 import com.group1.app.metadata.dto.franchisestaff.StaffWithFranchisesResponse;
 import com.group1.app.metadata.entity.franchisestaff.FranchiseStaff;
 import com.group1.app.metadata.service.FranchiseStaffService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,38 +18,43 @@ public class FranchiseStaffController {
 
     private final FranchiseStaffService staffService;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<FranchiseStaff>> create(@RequestBody FranchiseStaff request) {
+    @PostMapping("/assign")
+    public FranchiseStaff assignStaff(@RequestBody AssignStaffRequest request) {
 
-        UUID franchiseId = request.getFranchise().getId();
-
-        FranchiseStaff result = staffService.assignStaff(franchiseId, request.getStaffId());
-
-        return ResponseEntity.ok(
-                ApiResponse.success(result)
+        return staffService.assignStaff(
+                request.franchiseId(),
+                request.staffId()
         );
     }
 
     @GetMapping("/franchise/{franchiseId}")
-    public ResponseEntity<ApiResponse<List<FranchiseStaff>>> getByFranchise(
+    public ApiResponse<List<FranchiseStaff>> getByFranchise(
             @PathVariable UUID franchiseId) {
 
         List<FranchiseStaff> result = staffService.getAllByFranchiseId(franchiseId);
 
-        return ResponseEntity.ok(
-                ApiResponse.success(result)
-        );
+        return ApiResponse.success(result);
     }
 
     @GetMapping("/staff/{staffId}/franchise")
-    public ResponseEntity<ApiResponse<StaffWithFranchisesResponse>>
-    getFranchiseByStaffId(@PathVariable String staffId) {
+    public ApiResponse<StaffWithFranchisesResponse> getFranchiseByStaffId(@PathVariable String staffId) {
 
         StaffWithFranchisesResponse result =
                 staffService.getFranchiseByStaffId(staffId);
 
-        return ResponseEntity.ok(
-                ApiResponse.success(result)
-        );
+        return ApiResponse.success(result);
+    }
+
+    @DeleteMapping("/remove")
+    public ApiResponse<String> removeStaff(
+
+            @RequestParam UUID franchiseId,
+
+            @RequestParam String staffId
+    ) {
+
+        staffService.removeStaff(franchiseId, staffId);
+
+        return ApiResponse.success("Staff removed from franchise successfully.");
     }
 }

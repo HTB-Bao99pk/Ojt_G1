@@ -1,7 +1,7 @@
-package com.group1.app.metadata.entity.RegionOverride;
+package com.group1.app.metadata.entity.regionoverride;
 
 import com.group1.app.metadata.infrastructure.persistence.base.BaseEntity;
-import com.group1.app.metadata.entity.BaseConfig.BaseConfig;
+import com.group1.app.metadata.entity.baseconfig.BaseConfig;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
