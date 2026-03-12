@@ -1,4 +1,4 @@
-package com.group1.app.metadata.infrastructure.config;
+package com.group1.app.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -39,7 +39,7 @@ spring:
 
   # JPA / Hibernate settings (adjust as needed)
   jpa:
-    database-platform: org.hibernate.dialect.SQLServerDialect
+    database-platform: org.hibernate.dialect.MySQLDialect
     hibernate:
       ddl-auto: update
     show-sql: false
