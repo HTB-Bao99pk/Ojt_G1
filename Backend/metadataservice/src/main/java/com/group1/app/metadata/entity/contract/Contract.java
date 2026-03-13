@@ -1,5 +1,6 @@
 package com.group1.app.metadata.entity.contract;
 
+import com.group1.app.metadata.entity.franchise.Franchise;
 import com.group1.app.metadata.infrastructure.persistence.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -16,8 +17,8 @@ import java.util.UUID;
 @Table(name = "contracts",
         uniqueConstraints = @UniqueConstraint(columnNames = "contractNumber"),
         indexes = {
-                @Index(name = "idx_contract_franchise_status", columnList = "franchiseId,status"),
-                @Index(name = "idx_contract_overlap", columnList = "franchiseId,status,startDate,endDate")
+                @Index(name = "idx_contract_franchise_status", columnList = "franchise_id,status"),
+                @Index(name = "idx_contract_overlap", columnList = "franchise_id,status,start_date,end_date")
         })
 @Data
 @SuperBuilder
@@ -27,9 +28,6 @@ public class Contract extends BaseEntity {
 
     @Column(nullable = false, unique = true)
     private String contractNumber;
-
-    @Column(nullable = false)
-    private UUID franchiseId;
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -49,4 +47,8 @@ public class Contract extends BaseEntity {
 
     private LocalDateTime activatedAt;
     private String activatedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "franchise_id", nullable = false)
+    private Franchise franchise;
 }

@@ -2,7 +2,9 @@ package com.group1.app.metadata.data.contract;
 
 import com.group1.app.metadata.entity.contract.Contract;
 import com.group1.app.metadata.entity.contract.ContractStatus;
+import com.group1.app.metadata.entity.franchise.Franchise;
 import com.group1.app.metadata.repository.contract.ContractRepository;
+import com.group1.app.metadata.repository.franchise.FranchiseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -17,16 +19,25 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ContractSeeder implements ApplicationRunner {
 
-    private final ContractRepository repository;
+    private final ContractRepository contractRepository;
+    private final FranchiseRepository franchiseRepository;
 
     @Override
     public void run(ApplicationArguments args) {
-        if (repository.count() > 0) return;
 
-        repository.saveAll(List.of(
+        if (contractRepository.count() > 0) return;
+
+        // Lấy franchise có sẵn
+        Franchise franchise = franchiseRepository.findAll()
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No franchise found for seeding"));
+
+        contractRepository.saveAll(List.of(
+
                 Contract.builder()
                         .contractNumber("CN-2025-001")
-                        .franchiseId(UUID.randomUUID()) // Giả lập ID
+                        .franchise(franchise)
                         .startDate(LocalDate.now())
                         .endDate(LocalDate.now().plusYears(1))
                         .royaltyRate(new BigDecimal("5.0"))
@@ -37,7 +48,7 @@ public class ContractSeeder implements ApplicationRunner {
 
                 Contract.builder()
                         .contractNumber("CN-2025-002")
-                        .franchiseId(UUID.randomUUID()) // Giả lập ID
+                        .franchise(franchise)
                         .startDate(LocalDate.now().plusMonths(1))
                         .endDate(LocalDate.now().plusYears(2))
                         .royaltyRate(new BigDecimal("7.5"))

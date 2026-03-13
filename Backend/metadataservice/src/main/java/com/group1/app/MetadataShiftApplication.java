@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @SpringBootApplication
 @EnableCaching
 @EnableDiscoveryClient
-@EnableJpaAuditing
 public class MetadataShiftApplication {
 
     public static void main(String[] args) {
