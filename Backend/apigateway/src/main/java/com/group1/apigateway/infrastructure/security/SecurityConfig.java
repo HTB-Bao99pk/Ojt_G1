@@ -5,38 +5,36 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
 import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
+import reactor.core.publisher.Mono;
 
-import java.security.KeyFactory;
-import java.security.interfaces.RSAPublicKey;
-import java.security.spec.X509EncodedKeySpec;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
 
 @Configuration
 public class SecurityConfig {
 
-    @Value("${security.jwt.public-key}")
-    private String publicKeyString;
+        @Value("${security.jwt.secret}")
+        private String secretString;
 
     @Bean
-    public ReactiveJwtDecoder jwtDecoder() throws Exception {
+        public ReactiveJwtDecoder jwtDecoder() {
+                byte[] keyBytes = Base64.getDecoder().decode(secretString);
+                SecretKey key = new SecretKeySpec(keyBytes, "HmacSHA256");
 
-        String key = publicKeyString
-                .replace("-----BEGIN PUBLIC KEY-----", "")
-                .replace("-----END PUBLIC KEY-----", "")
-                .replaceAll("\\s+", "");
-
-        byte[] keyBytes = Base64.getDecoder().decode(key);
-
-        X509EncodedKeySpec spec = new X509EncodedKeySpec(keyBytes);
-        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-        RSAPublicKey rsaPublicKey = (RSAPublicKey) keyFactory.generatePublic(spec);
-
-        return NimbusReactiveJwtDecoder.withPublicKey(rsaPublicKey).build();
+                return NimbusReactiveJwtDecoder
+                                .withSecretKey(key)
+                                .macAlgorithm(MacAlgorithm.HS256)
+                                .build();
     }
 
     @Bean
@@ -45,7 +43,8 @@ public class SecurityConfig {
             ServerAuthenticationEntryPoint authenticationEntryPoint,
             ServerAccessDeniedHandler accessDeniedHandler,
             InternalHeaderInjectionWebFilter internalHeaderInjectionWebFilter,
-            IpRateLimitWebFilter ipRateLimitWebFilter
+                        IpRateLimitWebFilter ipRateLimitWebFilter,
+                        Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter
     ) {
 
         return http
@@ -66,7 +65,7 @@ public class SecurityConfig {
 
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint)
-                        .jwt(jwt -> {})
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                 )
 
                 .addFilterAt(ipRateLimitWebFilter, SecurityWebFiltersOrder.FIRST)

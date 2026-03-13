@@ -27,7 +27,7 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
 
     public static final String HEADER_USER_ID = "X-User-Id";
     public static final String HEADER_USER_ROLE = "X-User-Role";
-    public static final String HEADER_USER_NAME = "X-User-Name";   // thêm
+    public static final String HEADER_USER_NAME = "X-User-Name";
 
     @Value("${spring.application.name:api-gateway}")
     private String serviceName;
@@ -79,9 +79,9 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
                     // Inject headers
                     ServerWebExchange mutatedExchange = exchange.mutate()
                             .request(builder -> builder.headers(headers -> {
-                                headers.set(HEADER_USER_ID, userId);
-                                headers.set(HEADER_USER_ROLE, role);
-                                headers.set(HEADER_USER_NAME, name);
+                                headers.set(HEADER_USER_ID, sanitizeHeaderValue(userId));
+                                headers.set(HEADER_USER_ROLE, sanitizeHeaderValue(role));
+                                headers.set(HEADER_USER_NAME, sanitizeHeaderValue(name));
                             }))
                             .build();
 
@@ -100,16 +100,27 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
     private String extractName(Map<String, Object> claims) {
 
         Object name = claims.get("name");
-        if (name != null) {
-            return String.valueOf(name);
+        if (!isBlank(toText(name))) {
+            return toText(name);
         }
 
         Object displayName = claims.get("displayName");
-        if (displayName != null) {
-            return String.valueOf(displayName);
+        if (!isBlank(toText(displayName))) {
+            return toText(displayName);
         }
 
-        return null;
+        Object username = claims.get("username");
+        if (!isBlank(toText(username))) {
+            return toText(username);
+        }
+
+        Object preferredUsername = claims.get("preferred_username");
+        if (!isBlank(toText(preferredUsername))) {
+            return toText(preferredUsername);
+        }
+
+        Object sub = claims.get("sub");
+        return isBlank(toText(sub)) ? null : toText(sub);
     }
 
     // ================== Extract UserId ==================
@@ -203,5 +214,13 @@ public class InternalHeaderInjectionWebFilter implements WebFilter {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private String toText(Object value) {
+        return value == null ? null : String.valueOf(value).trim();
+    }
+
+    private String sanitizeHeaderValue(String value) {
+        return value == null ? "" : value.replace("\r", "").replace("\n", "").trim();
     }
 }
