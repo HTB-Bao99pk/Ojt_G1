@@ -187,4 +187,21 @@ public class FranchiseController {
 
         return ApiResponse.success("Menu profile assigned successfully.");
     }
+
+    @PutMapping("/suppliers/approve")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> approveSupplierList(
+            @PathVariable UUID franchiseId,
+            @RequestBody ApproveSupplierListRequest request,
+            Authentication authentication
+    ) {
+
+        franchiseService.approveSupplierList(
+                franchiseId,
+                request.supplierIds(),
+                authentication.getName()
+        );
+
+        return ApiResponse.success("Supplier list approved successfully.");
+    }
 }

@@ -1,20 +1,20 @@
 package com.group1.app.metadata.service.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
+import com.group1.app.metadata.entity.franchise.*;
 import com.group1.app.metadata.event.franchise.*;
+import com.group1.app.metadata.infrastructure.SupplierClient;
 import com.group1.app.metadata.mapper.franchise.FranchiseMapper;
 import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.entity.contract.ContractStatus;
-import com.group1.app.metadata.entity.franchise.Franchise;
-import com.group1.app.metadata.entity.franchise.FranchiseAudit;
-import com.group1.app.metadata.entity.franchise.FranchiseStatus;
-import com.group1.app.metadata.entity.franchise.OperationalConfig;
 import com.group1.app.metadata.repository.contract.ContractRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseAuditRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseRepository;
+import com.group1.app.metadata.repository.franchise.FranchiseSupplierRepository;
 import com.group1.app.metadata.repository.franchise.OperationalConfigRepository;
 import com.group1.app.metadata.service.FranchiseService;
 import lombok.AccessLevel;
@@ -46,6 +46,8 @@ public class FranchiseServiceImpl implements FranchiseService {
     FranchiseMapper franchiseMapper;
     com.group1.app.metadata.repository.franchise.FranchiseOpeningHourRepository openingHourRepository;
     ApplicationEventPublisher eventPublisher;
+    FranchiseSupplierRepository franchiseSupplierRepository;
+    SupplierClient supplierClient;
 
     @Override
     public FranchiseResponse create(CreateFranchiseRequest request) {
@@ -429,6 +431,55 @@ public class FranchiseServiceImpl implements FranchiseService {
                         menuProfileId,
                         previousMenuProfile,
                         assignedBy,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Override
+    public void approveSupplierList(UUID franchiseId, List<UUID> supplierIds, String approvedBy) {
+        franchiseRepository.findById(franchiseId)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (supplierIds == null || supplierIds.isEmpty()) {
+            throw new ApiException(ErrorCode.SUPPLIER_NOT_FOUND);
+        }
+
+        List<UUID> distinctSuppliers = supplierIds.stream().distinct().toList();
+
+        if (distinctSuppliers.size() != supplierIds.size()) {
+            throw new ApiException(ErrorCode.SUPPLIER_NOT_FOUND);
+        }
+
+        for (UUID supplierId : distinctSuppliers) {
+
+            JsonNode supplier = supplierClient.getSupplierById(supplierId.toString());
+
+            if (supplier == null || supplier.isEmpty()) {
+                throw new ApiException(ErrorCode.SUPPLIER_NOT_FOUND);
+            }
+
+            boolean exists = franchiseSupplierRepository
+                    .existsByFranchiseIdAndSupplierId(franchiseId, supplierId);
+
+            if (!exists) {
+
+                FranchiseSupplier mapping = FranchiseSupplier.builder()
+                        .franchiseId(franchiseId)
+                        .supplierId(supplierId)
+                        .approvedBy(approvedBy)
+                        .approvedAt(LocalDateTime.now())
+                        .build();
+
+                franchiseSupplierRepository.save(mapping);
+            }
+        }
+
+        eventPublisher.publishEvent(
+                new SupplierListApprovedEvent(
+                        franchiseId,
+                        distinctSuppliers,
+                        approvedBy,
                         LocalDateTime.now()
                 )
         );

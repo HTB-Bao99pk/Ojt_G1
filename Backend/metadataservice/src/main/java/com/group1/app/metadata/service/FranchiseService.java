@@ -37,4 +37,6 @@ public interface FranchiseService {
     FranchiseConfigurationResponse getConfiguration(UUID franchiseId);
 
     void assignMenuProfile(UUID franchiseId, UUID menuProfileId, String assignedBy);
+
+    void approveSupplierList(UUID franchiseId, List<UUID> supplierIds, String approvedBy);
 }
