@@ -3,12 +3,13 @@ package com.group1.app.metadata.service;
 import com.group1.app.metadata.dto.contract.request.CreateContractRequest;
 import com.group1.app.metadata.dto.contract.request.RenewContractRequest;
 import com.group1.app.metadata.dto.contract.request.TerminateContractRequest;
-import com.group1.app.metadata.dto.contract.response.ActivateContractResponse;
-import com.group1.app.metadata.dto.contract.response.CreateContractResponse;
-import com.group1.app.metadata.dto.contract.response.RenewContractResponse;
-import com.group1.app.metadata.dto.contract.response.TerminateContractResponse;
+import com.group1.app.metadata.dto.contract.response.*;
 import com.group1.app.metadata.entity.contract.Contract;
+import com.group1.app.metadata.entity.contract.ContractStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,7 +26,12 @@ public interface ContractService {
 
     ActivateContractResponse activate(UUID id, String activatedBy);
 
-    Contract getById(UUID id);
+    ContractResponse getById(UUID id);
 
-    List<Contract> getAll();
+    Page<ContractListResponse> getAll(Pageable pageable);
+
+    Page<ContractListResponse> searchContracts(
+            UUID franchiseId, ContractStatus status,
+            LocalDate startDateFrom, LocalDate startDateTo, Pageable pageable);
+
 }

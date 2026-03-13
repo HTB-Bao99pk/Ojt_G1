@@ -2,32 +2,35 @@ package com.group1.app.metadata.service.impl;
 
 import com.group1.app.common.exception.ApiException;
 import com.group1.app.common.exception.ErrorCode;
+import com.group1.app.metadata.dto.contract.response.*;
+import com.group1.app.metadata.entity.franchise.Franchise;
 import com.group1.app.metadata.event.contract.ContractActivatedEvent;
+import com.group1.app.metadata.event.contract.ContractCreatedEvent;
 import com.group1.app.metadata.event.contract.ContractRenewedEvent;
 import com.group1.app.metadata.event.contract.ContractTerminatedEvent;
 import com.group1.app.metadata.mapper.contract.ContractMapper;
 import com.group1.app.metadata.dto.contract.request.CreateContractRequest;
 import com.group1.app.metadata.dto.contract.request.RenewContractRequest;
 import com.group1.app.metadata.dto.contract.request.TerminateContractRequest;
-import com.group1.app.metadata.dto.contract.response.ActivateContractResponse;
-import com.group1.app.metadata.dto.contract.response.CreateContractResponse;
-import com.group1.app.metadata.dto.contract.response.RenewContractResponse;
-import com.group1.app.metadata.dto.contract.response.TerminateContractResponse;
 import com.group1.app.metadata.entity.contract.Contract;
 import com.group1.app.metadata.entity.contract.ContractAudit;
 import com.group1.app.metadata.entity.contract.ContractStatus;
 import com.group1.app.metadata.repository.contract.ContractAuditRepository;
 import com.group1.app.metadata.repository.contract.ContractRepository;
+import com.group1.app.metadata.repository.franchise.FranchiseRepository;
 import com.group1.app.metadata.service.ContractService;
 import com.group1.app.metadata.service.EffectiveConfigService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -43,11 +46,10 @@ public class ContractServiceImpl implements ContractService {
     ApplicationEventPublisher eventPublisher;
     ContractMapper contractMapper;
     EffectiveConfigService effectiveConfigService;
+    FranchiseRepository franchiseRepository;
 
     @Override
     public CreateContractResponse create(CreateContractRequest request, String createdBy) {
-
-        validateFranchiseExists(request.franchiseId());
 
         if (!request.startDate().isBefore(request.endDate())) {
             throw new ApiException(ErrorCode.CT_003_INVALID_CONTRACT_DATE);
@@ -55,7 +57,7 @@ public class ContractServiceImpl implements ContractService {
 
         BigDecimal maxRoyalty = getMaxRoyaltyRateFromMetadata();
 
-        if (request.royaltyRate().compareTo(BigDecimal.ZERO) < 0
+        if (request.royaltyRate().compareTo(BigDecimal.ZERO) <= 0
                 || request.royaltyRate().compareTo(maxRoyalty) > 0) {
             throw new ApiException(ErrorCode.CT_005_INVALID_ROYALTY_RATE,
                     "Royalty rate must be between 0 and " + maxRoyalty);
@@ -70,10 +72,23 @@ public class ContractServiceImpl implements ContractService {
             throw new ApiException(ErrorCode.CT_007_CONTRACT_DATE_OVERLAP);
         }
 
+        Franchise franchise = franchiseRepository.findById(request.franchiseId())
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
         Contract contract = contractMapper.toEntity(request);
+
+        contract.setFranchise(franchise);
         contract.setCreatedBy(createdBy);
 
         contract = contractRepository.save(contract);
+
+        eventPublisher.publishEvent(
+                new ContractCreatedEvent(
+                        contract.getId(),
+                        contract.getContractNumber()
+                )
+        );
+
         return contractMapper.toCreateResponse(contract);
     }
 
@@ -87,10 +102,8 @@ public class ContractServiceImpl implements ContractService {
             throw new ApiException(ErrorCode.CT_006_INVALID_CONTRACT_STATUS);
         }
 
-        validateFranchiseExists(contract.getFranchiseId());
-
         if (contractRepository.existsByFranchiseIdAndStatus(
-                contract.getFranchiseId(), ContractStatus.ACTIVE)) {
+                contract.getFranchise().getId(), ContractStatus.ACTIVE)) {
             throw new ApiException(ErrorCode.CT_002_ACTIVE_CONTRACT_EXISTS);
         }
 
@@ -103,14 +116,14 @@ public class ContractServiceImpl implements ContractService {
 
         eventPublisher.publishEvent(new ContractActivatedEvent(
                 contract.getId(),
-                contract.getFranchiseId(),
+                contract.getFranchise().getId(),
                 activatedBy,
                 contract.getActivatedAt()
         ));
 
         return new ActivateContractResponse(
                 contract.getId(),
-                contract.getFranchiseId(),
+                contract.getFranchise().getId(),
                 ContractStatus.ACTIVE.name(),
                 contract.getActivatedAt(),
                 activatedBy
@@ -138,7 +151,7 @@ public class ContractServiceImpl implements ContractService {
 
         eventPublisher.publishEvent(new ContractRenewedEvent(
                 contract.getId(),
-                contract.getFranchiseId(),
+                contract.getFranchise().getId(),
                 contract.getEndDate(),
                 renewedBy,
                 LocalDateTime.now()
@@ -157,6 +170,10 @@ public class ContractServiceImpl implements ContractService {
 
         ContractStatus oldStatus = contract.getStatus();
 
+        if (contract.getStatus() != ContractStatus.ACTIVE) {
+            throw new ApiException(ErrorCode.CT_006_INVALID_CONTRACT_STATUS);
+        }
+
         contract.setStatus(ContractStatus.TERMINATED);
         contract.setAutoOrderEnabled(false);
 
@@ -165,7 +182,7 @@ public class ContractServiceImpl implements ContractService {
 
         eventPublisher.publishEvent(new ContractTerminatedEvent(
                 contract.getId(),
-                contract.getFranchiseId(),
+                contract.getFranchise().getId(),
                 request.terminationReason(),
                 terminatedBy,
                 LocalDateTime.now()
@@ -200,28 +217,91 @@ public class ContractServiceImpl implements ContractService {
     }
 
     private void validateFranchiseExists(UUID franchiseId) {
-
-        /*
-        boolean exists = franchiseFeignClient.checkFranchiseExists(franchiseId);
-        if (!exists) throw new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND);
-        */
-
-        boolean isMockValid = true;
-        if (!isMockValid) {
+        if (!franchiseRepository.existsById(franchiseId)) {
             throw new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND);
         }
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Contract getById(UUID id) {
-        return contractRepository.findById(id)
+    public ContractResponse getById(UUID id) {
+
+        Contract contract = contractRepository.findById(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.CT_001_CONTRACT_NOT_FOUND));
+
+        return new ContractResponse(
+                contract.getContractNumber(),
+                contract.getFranchise().getId(),
+                contract.getStartDate(),
+                contract.getEndDate(),
+                contract.getRoyaltyRate(),
+                contract.getStatus().name()
+        );
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Contract> getAll() {
-        return contractRepository.findAll();
+    public Page<ContractListResponse> getAll(Pageable pageable) {
+
+        return contractRepository.findAll(pageable)
+                .map(c -> new ContractListResponse(
+                        c.getId(),
+                        c.getFranchise().getId(),
+                        c.getFranchise().getFranchiseCode(),
+                        c.getStatus().name(),
+                        c.getStartDate(),
+                        c.getEndDate(),
+                        c.getCreatedAt(),
+                        c.getCreatedBy()
+                ));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ContractListResponse> searchContracts(
+            UUID franchiseId, ContractStatus status,
+            LocalDate startDateFrom, LocalDate startDateTo, Pageable pageable) {
+
+        if (franchiseId != null) {
+            validateFranchiseExists(franchiseId);
+        }
+
+        if (startDateFrom != null && startDateTo != null && startDateFrom.isAfter(startDateTo)) {
+            throw new ApiException(ErrorCode.CT_003_INVALID_CONTRACT_DATE, "startDateFrom cannot be after startDateTo");
+        }
+
+        Page<Contract> contracts = contractRepository.searchContracts(
+                franchiseId, status, startDateFrom, startDateTo, pageable);
+
+        return contracts.map(this::mapToContractListResponse);
+    }
+
+    // Hàm phụ trợ map entity sang DTO và tính toán dynamic status
+    private ContractListResponse mapToContractListResponse(Contract contract) {
+
+        // Tính toán dynamic status
+        String dynamicStatus = contract.getStatus().name();
+
+        if (contract.getStatus() == ContractStatus.ACTIVE &&
+                contract.getEndDate() != null &&
+                contract.getEndDate().isBefore(LocalDate.now())) {
+
+            dynamicStatus = "EXPIRED";
+        }
+
+        // Fetch franchiseCode từ db
+        String franchiseCode = contract.getFranchise().getFranchiseCode();
+
+        return new ContractListResponse(
+                contract.getId(),
+                contract.getFranchise().getId(),
+                franchiseCode,
+                dynamicStatus,
+                contract.getStartDate(),
+                contract.getEndDate(),
+                contract.getCreatedAt(),
+                contract.getCreatedBy()
+        );
+    }
+
 }
