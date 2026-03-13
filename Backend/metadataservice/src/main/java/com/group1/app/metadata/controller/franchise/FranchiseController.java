@@ -188,7 +188,7 @@ public class FranchiseController {
         return ApiResponse.success("Menu profile assigned successfully.");
     }
 
-    @PutMapping("/suppliers/approve")
+    @PutMapping("/{franchiseId}/suppliers/approve")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<String> approveSupplierList(
             @PathVariable UUID franchiseId,
