@@ -2,6 +2,7 @@ package com.group1.app.metadata.mapper.contract;
 
 
 import com.group1.app.metadata.dto.contract.request.CreateContractRequest;
+import com.group1.app.metadata.dto.contract.response.ContractListResponse;
 import com.group1.app.metadata.dto.contract.response.CreateContractResponse;
 import com.group1.app.metadata.dto.contract.response.RenewContractResponse;
 import com.group1.app.metadata.dto.contract.response.TerminateContractResponse;
@@ -33,4 +34,12 @@ public interface ContractMapper {
     // ENTITY -> TERMINATE RESPONSE
     @Mapping(source = "id", target = "contractId")
     TerminateContractResponse toTerminateResponse(Contract contract);
+
+    // ENTITY -> LIST RESPONSE
+    @Mapping(source = "id", target = "contractId")
+    @Mapping(source = "contractNumber", target = "contractNumber")
+    @Mapping(source = "franchise.id", target = "franchiseId")
+    @Mapping(source = "franchise.franchiseCode", target = "franchiseCode")
+    @Mapping(source = "status", target = "status")
+    ContractListResponse toListResponse(Contract contract);
 }

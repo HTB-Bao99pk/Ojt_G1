@@ -244,16 +244,7 @@ public class ContractServiceImpl implements ContractService {
     public Page<ContractListResponse> getAll(Pageable pageable) {
 
         return contractRepository.findAll(pageable)
-                .map(c -> new ContractListResponse(
-                        c.getId(),
-                        c.getFranchise().getId(),
-                        c.getFranchise().getFranchiseCode(),
-                        c.getStatus().name(),
-                        c.getStartDate(),
-                        c.getEndDate(),
-                        c.getCreatedAt(),
-                        c.getCreatedBy()
-                ));
+                .map(contractMapper::toListResponse);
     }
 
     @Override
@@ -279,28 +270,27 @@ public class ContractServiceImpl implements ContractService {
     // Hàm phụ trợ map entity sang DTO và tính toán dynamic status
     private ContractListResponse mapToContractListResponse(Contract contract) {
 
-        // Tính toán dynamic status
-        String dynamicStatus = contract.getStatus().name();
+        ContractListResponse dto = contractMapper.toListResponse(contract);
 
-        if (contract.getStatus() == ContractStatus.ACTIVE &&
-                contract.getEndDate() != null &&
-                contract.getEndDate().isBefore(LocalDate.now())) {
+        String status = dto.status();
 
-            dynamicStatus = "EXPIRED";
+        if (contract.getStatus() == ContractStatus.ACTIVE
+                && contract.getEndDate() != null
+                && contract.getEndDate().isBefore(LocalDate.now())) {
+
+            status = "EXPIRED";
         }
 
-        // Fetch franchiseCode từ db
-        String franchiseCode = contract.getFranchise().getFranchiseCode();
-
         return new ContractListResponse(
-                contract.getId(),
-                contract.getFranchise().getId(),
-                franchiseCode,
-                dynamicStatus,
-                contract.getStartDate(),
-                contract.getEndDate(),
-                contract.getCreatedAt(),
-                contract.getCreatedBy()
+                dto.contractId(),
+                dto.contractNumber(),
+                dto.franchiseId(),
+                dto.franchiseCode(),
+                status,
+                dto.startDate(),
+                dto.endDate(),
+                dto.createdAt(),
+                dto.createdBy()
         );
     }
 

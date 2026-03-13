@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public record ContractListResponse(
         UUID contractId,
+        String contractNumber,
         UUID franchiseId,
         String franchiseCode,
         String status,
