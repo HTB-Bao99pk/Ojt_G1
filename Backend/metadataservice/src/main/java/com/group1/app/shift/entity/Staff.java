@@ -35,6 +35,9 @@ public class Staff {
     @Column(name = "branch_id")
     String branchId;
 
+    @Column(name = "user_id")
+    String userId;
+
     @Column(unique = true)
     String phone;
 

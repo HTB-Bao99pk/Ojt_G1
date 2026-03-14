@@ -1,6 +1,7 @@
 package com.group1.app.metadata.controller.franchise;
 
 import com.group1.app.common.response.ApiResponse;
+import com.group1.app.common.security.UserPrincipal;
 import com.group1.app.metadata.dto.franchise.request.*;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.service.FranchiseService;
@@ -12,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.UUID;
@@ -78,9 +80,20 @@ public class FranchiseController {
         return ApiResponse.success(null);
     }
 
+    @PutMapping("/{id}/deactivate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> deactivate(
+            @PathVariable UUID id,
+            Authentication authentication) {
+
+        franchiseService.deactivate(id, getCurrentUser(authentication));
+        return ApiResponse.success(null);
+    }
+
     @GetMapping("/manager")
-    @PreAuthorize("hasRole('FRANCHISE_MANAGER')")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<Page<FranchiseResponse>> getMyFranchises(
+            Authentication authentication,
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -95,12 +108,33 @@ public class FranchiseController {
                 Sort.by("createdAt").descending()
         );
 
-        UUID managerId = UUID.fromString(jwt.getClaimAsString("userId"));
+        String managerUserId = resolveManagerUserId(authentication, jwt);
 
         return ApiResponse.success(
-                franchiseService.getAllByManager(managerId, pageable)
+                franchiseService.getAllByManager(managerUserId, pageable)
         );
     }
+
+        private String resolveManagerUserId(Authentication authentication, Jwt jwt) {
+                String managerUserId = null;
+
+                if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal userPrincipal) {
+                        managerUserId = userPrincipal.getUserId();
+                }
+
+                if ((managerUserId == null || managerUserId.isBlank()) && jwt != null) {
+                        managerUserId = jwt.getClaimAsString("userId");
+                        if (managerUserId == null || managerUserId.isBlank()) {
+                                managerUserId = jwt.getSubject();
+                        }
+                }
+
+                if (managerUserId == null || managerUserId.isBlank()) {
+                        throw new AccessDeniedException("Missing manager identity");
+                }
+
+                return managerUserId;
+        }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")

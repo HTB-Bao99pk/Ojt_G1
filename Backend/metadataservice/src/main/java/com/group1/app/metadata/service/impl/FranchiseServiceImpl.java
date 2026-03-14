@@ -11,12 +11,15 @@ import com.group1.app.metadata.dto.franchise.request.CreateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.request.UpdateFranchiseRequest;
 import com.group1.app.metadata.dto.franchise.response.FranchiseResponse;
 import com.group1.app.metadata.entity.contract.ContractStatus;
+import com.group1.app.metadata.entity.franchisestaff.FranchiseStaffStatus;
 import com.group1.app.metadata.repository.contract.ContractRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseAuditRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseRepository;
 import com.group1.app.metadata.repository.franchise.FranchiseSupplierRepository;
 import com.group1.app.metadata.repository.franchise.OperationalConfigRepository;
 import com.group1.app.metadata.service.FranchiseService;
+import com.group1.app.shift.entity.Staff;
+import com.group1.app.shift.repository.StaffRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -48,6 +51,7 @@ public class FranchiseServiceImpl implements FranchiseService {
     ApplicationEventPublisher eventPublisher;
     FranchiseSupplierRepository franchiseSupplierRepository;
     SupplierClient supplierClient;
+        StaffRepository staffRepository;
 
     @Override
     public FranchiseResponse create(CreateFranchiseRequest request) {
@@ -170,11 +174,57 @@ public class FranchiseServiceImpl implements FranchiseService {
     }
 
     @Override
+    public void deactivate(UUID id, String deactivatedBy) {
+
+        Franchise franchise = franchiseRepository.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
+
+        if (franchise.getStatus() != FranchiseStatus.LIVE) {
+            throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
+        }
+
+        FranchiseStatus oldStatus = franchise.getStatus();
+        franchise.setStatus(FranchiseStatus.SUSPENDED);
+
+        franchiseRepository.save(franchise);
+
+        auditRepository.save(
+                FranchiseAudit.builder()
+                        .franchiseId(franchise.getId())
+                        .fieldChanged("STATUS_CHANGE")
+                        .oldValue(oldStatus.name())
+                        .newValue(FranchiseStatus.SUSPENDED.name())
+                        .changedBy(deactivatedBy)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
+
+        eventPublisher.publishEvent(
+                new FranchiseActivatedEvent(
+                        franchise.getId(),
+                        deactivatedBy,
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public Page<FranchiseResponse> getAllByManager(UUID managerId, Pageable pageable) {
+    public Page<FranchiseResponse> getAllByManager(String managerUserId, Pageable pageable) {
+
+        Optional<Staff> staffOpt = staffRepository.findByUserId(managerUserId);
+        if (staffOpt.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        String staffId = staffOpt.get().getId();
 
         Page<Franchise> franchises = franchiseRepository
-                .findByOwnerId(managerId, pageable);
+                .findDistinctByFranchiseStaffs_StaffIdAndFranchiseStaffs_Status(
+                        staffId,
+                        FranchiseStaffStatus.ACTIVE,
+                        pageable
+                );
 
         return franchises.map(franchiseMapper::toResponse);
     }

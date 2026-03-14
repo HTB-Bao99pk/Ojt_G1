@@ -24,7 +24,9 @@ public interface FranchiseService {
 
     void activate(UUID id, String activatedBy);
 
-    Page<FranchiseResponse> getAllByManager(UUID managerId, Pageable pageable);
+    void deactivate(UUID id, String activatedBy);
+
+    Page<FranchiseResponse> getAllByManager(String managerUserId, Pageable pageable);
 
     void suspend(UUID franchiseId, String reason, String suspendedBy);
 

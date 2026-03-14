@@ -15,5 +15,7 @@ public interface StaffRepository extends JpaRepository<Staff, String> {
 
     Optional<Staff> findByPhone(String phone);
 
+    Optional<Staff> findByUserId(String userId);
+
     Optional<Staff> getStaffById(String staffId);
 }

@@ -5,6 +5,8 @@ import com.group1.app.metadata.infrastructure.persistence.base.BaseEntity;
 import com.group1.app.metadata.entity.franchisestaff.FranchiseStaff;
 import com.group1.app.metadata.entity.brand.Brand;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -46,6 +48,8 @@ public class Franchise extends BaseEntity {
     @Column(nullable = false)
     private boolean featureFlags;
 
+    // Stored as CHAR(36) in DB, so map UUID through CHAR to avoid SQL Server GUID extraction issues.
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(columnDefinition = "CHAR(36)")
     private UUID ownerId;
 

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "convert:ts": "node scripts/ts-to-js.cjs"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
