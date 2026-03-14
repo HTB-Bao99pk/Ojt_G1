@@ -20,7 +20,7 @@ You ran: `./mvnw clean test jacoco:report`
 **Windows PowerShell:**
 ```powershell
 cd C:\Users\Admin\OneDrive\Documents\GitHub\group-1\Backend\metadataservice
-.\mvnw.cmd clean test -Dtest=FranchiseServiceImplTest,ContractServiceImplTest,ConfigControllerKeyValidationTest,ConfigMergeServiceTest,BaseConfigServiceImplTest,EffectiveConfigServiceImplTest,FranchiseOpeningHourServiceImplTest,FranchiseStaffServiceImplTest,FranchiseWarehouseMappingServiceImplTest,RegionOverrideServiceImplTest,SupplierMappingRequestServiceImplTest,MetadataServiceApplicationTests
+.\mvnw.cmd clean test "-Dtest=FranchiseServiceImplTest,ContractServiceImplTest,ConfigControllerKeyValidationTest,ConfigMergeServiceTest,BaseConfigServiceImplTest,EffectiveConfigServiceImplTest,FranchiseOpeningHourServiceImplTest,FranchiseStaffServiceImplTest,FranchiseWarehouseMappingServiceImplTest,RegionOverrideServiceImplTest,SupplierMappingRequestServiceImplTest,MetadataServiceApplicationTests"
 .\mvnw.cmd jacoco:report
 ```
 
