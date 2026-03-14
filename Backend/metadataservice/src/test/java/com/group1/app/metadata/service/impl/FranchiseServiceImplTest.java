@@ -11,6 +11,8 @@ import com.group1.app.metadata.infrastructure.SupplierClient;
 import com.group1.app.metadata.mapper.franchise.FranchiseMapper;
 import com.group1.app.metadata.repository.contract.ContractRepository;
 import com.group1.app.metadata.repository.franchise.*;
+import com.group1.app.shift.repository.StaffRepository;
+import com.group1.app.shift.entity.Staff;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -62,6 +64,9 @@ class FranchiseServiceImplTest {
 
     @Mock
     SupplierClient supplierClient;
+
+    @Mock
+    StaffRepository staffRepository;
 
     @Test
     void create_duplicateCode() {
@@ -240,17 +245,48 @@ class FranchiseServiceImplTest {
 
     @Test
     void getAllByManager_success() {
-        UUID manager = UUID.randomUUID();
-        Franchise f = new Franchise(); f.setId(UUID.randomUUID());
+        String managerUserId = UUID.randomUUID().toString();
+        String staffId = "staff-123";
+        
+        // Create a Staff entity
+        Staff staff = new Staff();
+        staff.setId(staffId);
+        staff.setUserId(managerUserId);
+        
+        // Create franchise
+        Franchise f = new Franchise();
+        f.setId(UUID.randomUUID());
         Page<Franchise> page = new PageImpl<>(List.of(f));
-        when(franchiseRepository.findByOwnerId(eq(manager), any(Pageable.class))).thenReturn(page);
+        
+        // Mock staffRepository to return the staff
+        when(staffRepository.findByUserId(managerUserId)).thenReturn(Optional.of(staff));
+        
+        // Mock franchiseRepository to return franchises
+        when(franchiseRepository.findDistinctByFranchiseStaffs_StaffIdAndFranchiseStaffs_Status(
+                eq(staffId), 
+                any(), 
+                any(Pageable.class)
+        )).thenReturn(page);
+        
         when(franchiseMapper.toResponse(any())).thenReturn(new com.group1.app.metadata.dto.franchise.response.FranchiseResponse(
                 f.getId(), "N", "C", "A", "R", "UTC",
                 FranchiseStatus.PENDING, com.group1.app.metadata.entity.franchise.OnboardingStatus.PENDING, false, null, "c"
         ));
 
-        var res = service.getAllByManager(manager, PageRequest.of(0, 10));
+        var res = service.getAllByManager(managerUserId, PageRequest.of(0, 10));
         assertEquals(1, res.getTotalElements());
+    }
+
+    @Test
+    void getAllByManager_staffNotFound() {
+        String managerUserId = UUID.randomUUID().toString();
+        
+        // Mock staffRepository to return empty
+        when(staffRepository.findByUserId(managerUserId)).thenReturn(Optional.empty());
+
+        var res = service.getAllByManager(managerUserId, PageRequest.of(0, 10));
+        assertEquals(0, res.getTotalElements());
+        assertTrue(res.isEmpty());
     }
 
     @Test
