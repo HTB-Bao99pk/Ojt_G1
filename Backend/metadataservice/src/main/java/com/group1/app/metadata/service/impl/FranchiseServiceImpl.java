@@ -170,41 +170,6 @@ public class FranchiseServiceImpl implements FranchiseService {
     }
 
     @Override
-    public void deactivate(UUID id, String deactivatedBy) {
-
-        Franchise franchise = franchiseRepository.findById(id)
-                .orElseThrow(() -> new ApiException(ErrorCode.FR_404_FRANCHISE_NOT_FOUND));
-
-        if (franchise.getStatus() != FranchiseStatus.LIVE) {
-            throw new ApiException(ErrorCode.INVALID_FRANCHISE_STATUS);
-        }
-
-        FranchiseStatus oldStatus = franchise.getStatus();
-        franchise.setStatus(FranchiseStatus.SUSPENDED);
-
-        franchiseRepository.save(franchise);
-
-        auditRepository.save(
-                FranchiseAudit.builder()
-                        .franchiseId(franchise.getId())
-                        .fieldChanged("STATUS_CHANGE")
-                        .oldValue(oldStatus.name())
-                        .newValue(FranchiseStatus.SUSPENDED.name())
-                        .changedBy(deactivatedBy)
-                        .timestamp(LocalDateTime.now())
-                        .build()
-        );
-
-        eventPublisher.publishEvent(
-                new FranchiseActivatedEvent(
-                        franchise.getId(),
-                        deactivatedBy,
-                        LocalDateTime.now()
-                )
-        );
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public Page<FranchiseResponse> getAllByManager(UUID managerId, Pageable pageable) {
 

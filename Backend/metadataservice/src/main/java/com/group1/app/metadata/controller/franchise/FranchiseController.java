@@ -78,16 +78,6 @@ public class FranchiseController {
         return ApiResponse.success(null);
     }
 
-    @PutMapping("/{id}/deactivate")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Void> deactivate(
-            @PathVariable UUID id,
-            Authentication authentication) {
-
-        franchiseService.deactivate(id, getCurrentUser(authentication));
-        return ApiResponse.success(null);
-    }
-
     @GetMapping("/manager")
     @PreAuthorize("hasRole('FRANCHISE_MANAGER')")
     public ApiResponse<Page<FranchiseResponse>> getMyFranchises(
