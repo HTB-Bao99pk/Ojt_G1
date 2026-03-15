@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public interface ContractService {
 
-    CreateContractResponse create(CreateContractRequest request, String createdBy);
+    CreateContractResponse create(CreateContractRequest request);
 
     RenewContractResponse renew(UUID id, RenewContractRequest request, String renewedBy);
 
