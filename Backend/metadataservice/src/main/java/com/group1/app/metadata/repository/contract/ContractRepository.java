@@ -26,6 +26,8 @@ public interface ContractRepository extends JpaRepository<Contract, UUID> {
     """)
     boolean existsOverlappingActiveContract(UUID franchiseId, LocalDate startDate, LocalDate endDate);
 
+    long countByFranchiseIdAndStatus(UUID franchiseId, ContractStatus status);
+
     boolean existsByFranchiseIdAndStatus(UUID franchiseId, ContractStatus status);
 
     @Query(value = """
