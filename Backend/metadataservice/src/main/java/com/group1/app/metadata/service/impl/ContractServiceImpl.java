@@ -194,7 +194,7 @@ public class ContractServiceImpl implements ContractService {
     private BigDecimal getMaxRoyaltyRateFromMetadata() {
         try {
             var config = effectiveConfigService.getEffectiveConfig("contract.royalty.max", null);
-            return new BigDecimal(config.getConfigValue());
+            return new BigDecimal(config.getConfigValue().trim());
         } catch (Exception e) {
             return new BigDecimal("100");
         }
@@ -264,36 +264,8 @@ public class ContractServiceImpl implements ContractService {
         Page<Contract> contracts = contractRepository.searchContracts(
                 franchiseId, status, startDateFrom, startDateTo, pageable);
 
-        return contracts.map(this::mapToContractListResponse);
+        return contracts.map(contractMapper::toListResponse);
     }
 
-    // Hàm phụ trợ map entity sang DTO và tính toán dynamic status
-    private ContractListResponse mapToContractListResponse(Contract contract) {
-
-        ContractListResponse dto = contractMapper.toListResponse(contract);
-
-        boolean expired =
-                contract.getStatus() == ContractStatus.ACTIVE &&
-                        contract.getEndDate() != null &&
-                        contract.getEndDate().isBefore(LocalDate.now());
-
-        if (!expired) {
-            return dto;
-        }
-
-        return new ContractListResponse(
-                dto.contractId(),
-                dto.contractNumber(),
-                dto.franchiseId(),
-                dto.franchiseCode(),
-                "EXPIRED",
-                dto.startDate(),
-                dto.endDate(),
-                dto.createdAt(),
-                dto.createdBy(),
-                dto.activatedAt(),
-                dto.activatedBy()
-        );
-    }
 
 }

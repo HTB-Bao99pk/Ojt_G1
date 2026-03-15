@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -43,8 +44,9 @@ public class ContractController {
     @PutMapping("/{id}/activate")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<ActivateContractResponse> activate(@PathVariable UUID id,
-                                                          Authentication authentication) {
-        return ApiResponse.success(contractService.activate(id, getCurrentUser(authentication)));
+                                                          @AuthenticationPrincipal UserPrincipal user) {
+        String actor = (user != null) ? user.getName() : "SYSTEM"; // Xử lý null an toàn
+        return ApiResponse.success(contractService.activate(id, actor));
     }
 
     @PutMapping("/{id}/renew")
@@ -52,8 +54,9 @@ public class ContractController {
     public ApiResponse<RenewContractResponse> renew(
             @PathVariable UUID id,
             @Valid @RequestBody RenewContractRequest body,
-            Authentication authentication) {
-        return ApiResponse.success(contractService.renew(id, body, getCurrentUser(authentication)));
+            @AuthenticationPrincipal UserPrincipal user) {
+        String actor = (user != null) ? user.getName() : "SYSTEM";
+        return ApiResponse.success(contractService.renew(id, body, actor));
     }
 
     @PutMapping("/{id}/terminate")
@@ -61,8 +64,9 @@ public class ContractController {
     public ApiResponse<TerminateContractResponse> terminate(
             @PathVariable UUID id,
             @Valid @RequestBody TerminateContractRequest body,
-            Authentication authentication) {
-        return ApiResponse.success(contractService.terminate(id, body, getCurrentUser(authentication)));
+            @AuthenticationPrincipal UserPrincipal user) {
+        String actor = (user != null) ? user.getName() : "SYSTEM";
+        return ApiResponse.success(contractService.terminate(id, body, actor));
     }
 
     @GetMapping("/{id}")
