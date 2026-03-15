@@ -6,6 +6,7 @@ import com.group1.app.metadata.dto.franchisestaff.StaffWithFranchisesResponse;
 import com.group1.app.metadata.entity.franchisestaff.FranchiseStaff;
 import com.group1.app.metadata.service.FranchiseStaffService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class FranchiseStaffController {
     private final FranchiseStaffService staffService;
 
     @PostMapping("/assign")
+    @PreAuthorize("hasAuthority('FRANCHISE_STAFF_ASSIGN')")
     public FranchiseStaff assignStaff(@RequestBody AssignStaffRequest request) {
 
         return staffService.assignStaff(
@@ -28,6 +30,7 @@ public class FranchiseStaffController {
     }
 
     @GetMapping("/franchise/{franchiseId}")
+    @PreAuthorize("hasAuthority('FRANCHISE_STAFF_VIEW')")
     public ApiResponse<List<FranchiseStaff>> getByFranchise(
             @PathVariable UUID franchiseId) {
 
@@ -37,6 +40,7 @@ public class FranchiseStaffController {
     }
 
     @GetMapping("/staff/{staffId}/franchise")
+    @PreAuthorize("hasAuthority('FRANCHISE_STAFF_VIEW')")
     public ApiResponse<StaffWithFranchisesResponse> getFranchiseByStaffId(@PathVariable String staffId) {
 
         StaffWithFranchisesResponse result =
@@ -46,6 +50,7 @@ public class FranchiseStaffController {
     }
 
     @DeleteMapping("/remove")
+    @PreAuthorize("hasAuthority('FRANCHISE_STAFF_REMOVE')")
     public ApiResponse<String> removeStaff(
 
             @RequestParam UUID franchiseId,

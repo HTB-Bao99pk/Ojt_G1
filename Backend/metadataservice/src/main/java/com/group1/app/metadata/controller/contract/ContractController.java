@@ -35,48 +35,52 @@ public class ContractController {
 //    }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONTRACT_CREATE')")
     public ApiResponse<CreateContractResponse> create(
             @Valid @RequestBody CreateContractRequest body) {
         return ApiResponse.success(contractService.create(body));
     }
 
     @PutMapping("/{id}/activate")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<ActivateContractResponse> activate(@PathVariable UUID id,
-                                                          @AuthenticationPrincipal UserPrincipal user) {
-        String actor = (user != null) ? user.getName() : "SYSTEM"; // Xử lý null an toàn
+    @PreAuthorize("hasAuthority('CONTRACT_ACTIVATE')")
+    public ApiResponse<ActivateContractResponse> activate(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal user) {
+
+        String actor = (user != null) ? user.getName() : "SYSTEM";
         return ApiResponse.success(contractService.activate(id, actor));
     }
 
     @PutMapping("/{id}/renew")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONTRACT_RENEW')")
     public ApiResponse<RenewContractResponse> renew(
             @PathVariable UUID id,
             @Valid @RequestBody RenewContractRequest body,
             @AuthenticationPrincipal UserPrincipal user) {
+
         String actor = (user != null) ? user.getName() : "SYSTEM";
         return ApiResponse.success(contractService.renew(id, body, actor));
     }
 
     @PutMapping("/{id}/terminate")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONTRACT_TERMINATE')")
     public ApiResponse<TerminateContractResponse> terminate(
             @PathVariable UUID id,
             @Valid @RequestBody TerminateContractRequest body,
             @AuthenticationPrincipal UserPrincipal user) {
+
         String actor = (user != null) ? user.getName() : "SYSTEM";
         return ApiResponse.success(contractService.terminate(id, body, actor));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAuthority('CONTRACT_VIEW')")
     public ApiResponse<ContractResponse> getById(@PathVariable UUID id) {
         return ApiResponse.success(contractService.getById(id));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
+    @PreAuthorize("hasAuthority('CONTRACT_VIEW')")
     public ApiResponse<PageResponse<ContractListResponse>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -89,16 +93,8 @@ public class ContractController {
         return ApiResponse.success(PageResponse.from(result));
     }
 
-    private String getCurrentUser(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal user) {
-            return user.getName(); // Hoặc user.getUserId()
-        }
-        return "SYSTEM";
-    }
-
-    // Endpoint tìm kiếm và danh sách (Gộp chung để tối ưu)
     @GetMapping("/search")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONTRACT_SEARCH')")
     public ApiResponse<PageResponse<ContractListResponse>> searchContracts(
             @RequestParam(required = false) UUID franchiseId,
             @RequestParam(required = false) ContractStatus status,
@@ -111,7 +107,9 @@ public class ContractController {
         Pageable pageable = PageableMapper.createPageable(
                 page, size, sort, ContractSortFields.FIELDS, "createdAt");
 
-        var result = contractService.searchContracts(franchiseId, status, startDateFrom, startDateTo, pageable);
+        var result = contractService.searchContracts(
+                franchiseId, status, startDateFrom, startDateTo, pageable);
+
         return ApiResponse.success(PageResponse.from(result));
     }
 
