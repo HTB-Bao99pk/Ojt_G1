@@ -51,4 +51,14 @@ public class Contract extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "franchise_id", nullable = false)
     private Franchise franchise;
+
+    public boolean isExpired() {
+        return status == ContractStatus.ACTIVE
+                && endDate != null
+                && endDate.isBefore(LocalDate.now());
+    }
+    public String getEffectiveStatus() {
+        return isExpired() ? "EXPIRED" : status.name();
+    }
+
 }

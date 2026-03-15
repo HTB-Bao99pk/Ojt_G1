@@ -40,6 +40,7 @@ public interface ContractMapper {
     @Mapping(source = "contractNumber", target = "contractNumber")
     @Mapping(source = "franchise.id", target = "franchiseId")
     @Mapping(source = "franchise.franchiseCode", target = "franchiseCode")
-    @Mapping(source = "status", target = "status")
+//    @Mapping(source = "status", target = "status")
+    @Mapping(target = "status", expression = "java(contract.getEffectiveStatus())")
     ContractListResponse toListResponse(Contract contract);
 }
