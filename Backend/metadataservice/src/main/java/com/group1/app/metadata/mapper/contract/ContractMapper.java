@@ -17,7 +17,7 @@ public interface ContractMapper {
     // REQUEST -> ENTITY (Gán mặc định Status là DRAFT và autoOrder là true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", constant = "DRAFT")
-    @Mapping(target = "autoOrderEnabled", constant = "true")
+    @Mapping(target = "autoOrderEnabled", ignore = true)
     Contract toEntity(CreateContractRequest request);
 
     // ENTITY -> CREATE RESPONSE
