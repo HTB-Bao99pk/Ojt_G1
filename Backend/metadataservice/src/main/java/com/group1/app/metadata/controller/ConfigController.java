@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.regex.Pattern;
 
@@ -33,6 +34,7 @@ public class ConfigController {
 
 	// GET /api/metadata/effective?key=timeout&region=VN
 	@GetMapping("/effective")
+	@PreAuthorize("hasAuthority('METADATA_CONFIG_VIEW')")
 	public ApiResponse<EffectiveConfigDTO> getEffectiveConfig(
 			@RequestParam String key,
 			@RequestParam(required = false) String region
@@ -59,6 +61,7 @@ public class ConfigController {
 	}
 
 	@GetMapping
+	@PreAuthorize("hasAuthority('METADATA_CONFIG_VIEW')")
 	public ApiResponse<PageResponse<?>> getAllMetadata(
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size
