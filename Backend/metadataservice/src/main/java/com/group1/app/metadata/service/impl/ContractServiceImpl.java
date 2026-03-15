@@ -49,7 +49,7 @@ public class ContractServiceImpl implements ContractService {
     FranchiseRepository franchiseRepository;
 
     @Override
-    public CreateContractResponse create(CreateContractRequest request, String createdBy) {
+    public CreateContractResponse create(CreateContractRequest request) {
 
         if (!request.startDate().isBefore(request.endDate())) {
             throw new ApiException(ErrorCode.CT_003_INVALID_CONTRACT_DATE);
@@ -78,7 +78,7 @@ public class ContractServiceImpl implements ContractService {
         Contract contract = contractMapper.toEntity(request);
 
         contract.setFranchise(franchise);
-        contract.setCreatedBy(createdBy);
+//        contract.setCreatedBy(createdBy);
 
         contract = contractRepository.save(contract);
 
@@ -272,13 +272,13 @@ public class ContractServiceImpl implements ContractService {
 
         ContractListResponse dto = contractMapper.toListResponse(contract);
 
-        String status = dto.status();
+        boolean expired =
+                contract.getStatus() == ContractStatus.ACTIVE &&
+                        contract.getEndDate() != null &&
+                        contract.getEndDate().isBefore(LocalDate.now());
 
-        if (contract.getStatus() == ContractStatus.ACTIVE
-                && contract.getEndDate() != null
-                && contract.getEndDate().isBefore(LocalDate.now())) {
-
-            status = "EXPIRED";
+        if (!expired) {
+            return dto;
         }
 
         return new ContractListResponse(
@@ -286,11 +286,13 @@ public class ContractServiceImpl implements ContractService {
                 dto.contractNumber(),
                 dto.franchiseId(),
                 dto.franchiseCode(),
-                status,
+                "EXPIRED",
                 dto.startDate(),
                 dto.endDate(),
                 dto.createdAt(),
-                dto.createdBy()
+                dto.createdBy(),
+                dto.activatedAt(),
+                dto.activatedBy()
         );
     }
 

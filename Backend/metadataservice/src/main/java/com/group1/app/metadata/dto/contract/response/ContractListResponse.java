@@ -13,5 +13,7 @@ public record ContractListResponse(
         LocalDate startDate,
         LocalDate endDate,
         LocalDateTime createdAt,
-        String createdBy
+        String createdBy,
+        LocalDateTime activatedAt,
+        String activatedBy
 ) {}
