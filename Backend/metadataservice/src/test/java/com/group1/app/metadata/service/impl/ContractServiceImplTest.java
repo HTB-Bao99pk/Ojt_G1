@@ -23,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -53,46 +54,57 @@ class ContractServiceImplTest {
     @Mock
     FranchiseRepository franchiseRepository;
 
+    @Mock
+    com.group1.app.common.util.MetadataHelper metadataHelper;
+
     @Test
     void create_invalidDates() {
         CreateContractRequest req = new CreateContractRequest("C1", UUID.randomUUID(), LocalDate.now().plusDays(10), LocalDate.now(), new BigDecimal("10"));
-        ApiException ex = assertThrows(ApiException.class, () -> service.create(req, "u"));
+        ApiException ex = assertThrows(ApiException.class, () -> service.create(req));
         assertEquals(ErrorCode.CT_003_INVALID_CONTRACT_DATE, ex.getErrorCode());
     }
 
     @Test
     void create_invalidRoyalty() {
-        CreateContractRequest req = new CreateContractRequest("C1", UUID.randomUUID(), LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("200"));
-        when(effectiveConfigService.getEffectiveConfig(eq("contract.royalty.max"), any())).thenReturn(com.group1.app.metadata.dto.EffectiveConfigDTO.builder().configKey("contract.royalty.max").configValue("100").build());
-        ApiException ex = assertThrows(ApiException.class, () -> service.create(req, "u"));
+        UUID franchiseId = UUID.randomUUID();
+        CreateContractRequest req = new CreateContractRequest("C1", franchiseId, LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("200"));
+        Franchise franchise = new Franchise(); franchise.setId(franchiseId); franchise.setRegion("REGION1");
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Optional.of(franchise));
+        when(metadataHelper.getInt(eq("CONTRACT_DURATION_MAX_YEARS"), any(), anyInt())).thenReturn(10);
+        when(metadataHelper.getDecimal(eq("CONTRACT_ROYALTY_MAX"), any(), any())).thenReturn(new BigDecimal("100"));
+        ApiException ex = assertThrows(ApiException.class, () -> service.create(req));
         assertEquals(ErrorCode.CT_005_INVALID_ROYALTY_RATE, ex.getErrorCode());
     }
 
     @Test
     void create_duplicateContractNumber() {
-        CreateContractRequest req = new CreateContractRequest("C1", UUID.randomUUID(), LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("10"));
-        when(effectiveConfigService.getEffectiveConfig(eq("contract.royalty.max"), any())).thenReturn(com.group1.app.metadata.dto.EffectiveConfigDTO.builder().configKey("contract.royalty.max").configValue("100").build());
+        UUID franchiseId = UUID.randomUUID();
+        CreateContractRequest req = new CreateContractRequest("C1", franchiseId, LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("10"));
+        Franchise franchise = new Franchise(); franchise.setId(franchiseId); franchise.setRegion("REGION1");
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Optional.of(franchise));
+        when(metadataHelper.getInt(eq("CONTRACT_DURATION_MAX_YEARS"), any(), anyInt())).thenReturn(10);
+        when(metadataHelper.getDecimal(eq("CONTRACT_ROYALTY_MAX"), any(), any())).thenReturn(new BigDecimal("100"));
         doReturn(true).when(contractRepository).existsByContractNumber(any());
-        ApiException ex = assertThrows(ApiException.class, () -> service.create(req, "u"));
+        ApiException ex = assertThrows(ApiException.class, () -> service.create(req));
         assertEquals(ErrorCode.CT_004_DUPLICATE_CONTRACT_NUMBER, ex.getErrorCode());
     }
 
     @Test
     void create_success() {
         UUID franchiseId = UUID.randomUUID();
-        CreateContractRequest req = new CreateContractRequest(null, franchiseId, LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("10"));
-        when(effectiveConfigService.getEffectiveConfig(eq("contract.royalty.max"), any())).thenReturn(com.group1.app.metadata.dto.EffectiveConfigDTO.builder().configKey("contract.royalty.max").configValue("100").build());
-        doReturn(false).when(contractRepository).existsByContractNumber(any());
-        doReturn(false).when(contractRepository).existsOverlappingActiveContract(any(), any(), any());
-        Franchise franchise = new Franchise(); franchise.setId(franchiseId); franchise.setStatus(null);
+        CreateContractRequest req = new CreateContractRequest("C1", franchiseId, LocalDate.now(), LocalDate.now().plusDays(10), new BigDecimal("10"));
+        Franchise franchise = new Franchise(); franchise.setId(franchiseId); franchise.setRegion("REGION1");
         when(franchiseRepository.findById(franchiseId)).thenReturn(Optional.of(franchise));
-        Contract ent = new Contract(); ent.setContractNumber("CN2");
+        when(metadataHelper.getInt(eq("CONTRACT_DURATION_MAX_YEARS"), any(), anyInt())).thenReturn(10);
+        when(metadataHelper.getDecimal(eq("CONTRACT_ROYALTY_MAX"), any(), any())).thenReturn(new BigDecimal("100"));
+        when(metadataHelper.getBoolean(eq("CONTRACT_AUTO_ORDER_DEFAULT"), any(), anyBoolean())).thenReturn(true);
+        doReturn(false).when(contractRepository).existsOverlappingActiveContract(any(), any(), any());
+        Contract ent = new Contract(); ent.setContractNumber("C1");
         when(contractMapper.toEntity(any())).thenReturn(ent);
         when(contractRepository.save(any())).thenAnswer(i -> { Contract c = i.getArgument(0); c.setId(UUID.randomUUID()); return c; });
+        when(contractMapper.toCreateResponse(any())).thenAnswer(i -> new com.group1.app.metadata.dto.contract.response.CreateContractResponse(UUID.randomUUID(), "C1", "DRAFT"));
 
-        when(contractMapper.toCreateResponse(any())).thenAnswer(i -> new com.group1.app.metadata.dto.contract.response.CreateContractResponse(UUID.randomUUID(), "CN2", "DRAFT"));
-
-        var resp = service.create(req, "u");
+        var resp = service.create(req);
         assertNotNull(resp);
     }
 
@@ -100,11 +112,13 @@ class ContractServiceImplTest {
     void create_overlappingActiveContract() {
         UUID franchiseId = UUID.randomUUID();
         CreateContractRequest req = new CreateContractRequest("C1", franchiseId, LocalDate.now(), LocalDate.now().plusDays(5), new BigDecimal("10"));
-        when(effectiveConfigService.getEffectiveConfig(eq("contract.royalty.max"), any())).thenReturn(com.group1.app.metadata.dto.EffectiveConfigDTO.builder().configKey("contract.royalty.max").configValue("100").build());
-        doReturn(false).when(contractRepository).existsByContractNumber(any());
+        Franchise franchise = new Franchise(); franchise.setId(franchiseId); franchise.setRegion("REGION1");
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Optional.of(franchise));
+        when(metadataHelper.getInt(eq("CONTRACT_DURATION_MAX_YEARS"), any(), anyInt())).thenReturn(10);
+        when(metadataHelper.getDecimal(eq("CONTRACT_ROYALTY_MAX"), any(), any())).thenReturn(new BigDecimal("100"));
         doReturn(true).when(contractRepository).existsOverlappingActiveContract(eq(franchiseId), any(), any());
 
-        ApiException ex = assertThrows(ApiException.class, () -> service.create(req, "u"));
+        ApiException ex = assertThrows(ApiException.class, () -> service.create(req));
         assertEquals(ErrorCode.CT_007_CONTRACT_DATE_OVERLAP, ex.getErrorCode());
     }
 
@@ -129,10 +143,10 @@ class ContractServiceImplTest {
     void activate_activeContractExists() {
         UUID id = UUID.randomUUID();
         Contract c = new Contract(); c.setStatus(ContractStatus.DRAFT);
-        Franchise f = new Franchise(); f.setId(UUID.randomUUID());
-        c.setFranchise(f);
+        Franchise f = new Franchise(); f.setId(UUID.randomUUID()); f.setRegion("REGION1"); c.setFranchise(f);
         when(contractRepository.findById(id)).thenReturn(Optional.of(c));
-        when(contractRepository.existsByFranchiseIdAndStatus(eq(f.getId()), eq(ContractStatus.ACTIVE))).thenReturn(true);
+        when(metadataHelper.getInt(eq("CONTRACT_ACTIVE_LIMIT_PER_FRANCHISE"), any(), anyInt())).thenReturn(1);
+        when(contractRepository.countByFranchiseIdAndStatus(eq(f.getId()), eq(ContractStatus.ACTIVE))).thenReturn(1L);
 
         ApiException ex = assertThrows(ApiException.class, () -> service.activate(id, "u"));
         assertEquals(ErrorCode.CT_002_ACTIVE_CONTRACT_EXISTS, ex.getErrorCode());
@@ -142,10 +156,11 @@ class ContractServiceImplTest {
     void activate_success() {
         UUID id = UUID.randomUUID();
         Contract c = new Contract(); c.setStatus(ContractStatus.DRAFT);
-        Franchise f = new Franchise(); f.setId(UUID.randomUUID());
+        Franchise f = new Franchise(); f.setId(UUID.randomUUID()); f.setRegion("REGION1");
         c.setFranchise(f);
         when(contractRepository.findById(id)).thenReturn(Optional.of(c));
-        when(contractRepository.existsByFranchiseIdAndStatus(eq(f.getId()), eq(ContractStatus.ACTIVE))).thenReturn(false);
+        when(metadataHelper.getInt(eq("CONTRACT_ACTIVE_LIMIT_PER_FRANCHISE"), any(), anyInt())).thenReturn(1);
+        when(contractRepository.countByFranchiseIdAndStatus(eq(f.getId()), eq(ContractStatus.ACTIVE))).thenReturn(0L);
 
         var resp = service.activate(id, "u");
         assertEquals(ContractStatus.ACTIVE.name(), resp.status());
@@ -157,11 +172,12 @@ class ContractServiceImplTest {
     void renew_success() {
         UUID id = UUID.randomUUID();
         Contract c = new Contract(); c.setStatus(ContractStatus.ACTIVE); c.setEndDate(LocalDate.now().plusDays(1));
-        Franchise f = new Franchise(); f.setId(UUID.randomUUID()); c.setFranchise(f);
+        Franchise f = new Franchise(); f.setId(UUID.randomUUID()); f.setRegion("REGION1"); c.setFranchise(f);
         when(contractRepository.findById(id)).thenReturn(Optional.of(c));
+        when(metadataHelper.getInt(eq("CONTRACT_RENEW_MAX_YEARS"), any(), anyInt())).thenReturn(3);
 
         RenewContractRequest req = new RenewContractRequest(LocalDate.now().plusDays(10));
-        when(contractMapper.toRenewResponse(any())).thenReturn(new com.group1.app.metadata.dto.contract.response.RenewContractResponse(id, req.newEndDate(), ContractStatus.ACTIVE.name()));
+        when(contractMapper.toRenewResponse(any())).thenReturn(new com.group1.app.metadata.dto.contract.response.RenewContractResponse(id, req.newEndDate(), ContractStatus.ACTIVE.name(), LocalDateTime.now(), "user"));
         var resp = service.renew(id, req, "u");
         assertNotNull(resp);
         verify(eventPublisher, times(1)).publishEvent(any(com.group1.app.metadata.event.contract.ContractRenewedEvent.class));
@@ -185,7 +201,7 @@ class ContractServiceImplTest {
         Contract c = new Contract(); c.setStatus(ContractStatus.ACTIVE);
         Franchise f = new Franchise(); f.setId(UUID.randomUUID()); c.setFranchise(f);
         when(contractRepository.findById(id)).thenReturn(Optional.of(c));
-        when(contractMapper.toTerminateResponse(any())).thenReturn(new com.group1.app.metadata.dto.contract.response.TerminateContractResponse(id, ContractStatus.TERMINATED.name()));
+        when(contractMapper.toTerminateResponse(any())).thenReturn(new com.group1.app.metadata.dto.contract.response.TerminateContractResponse(id, ContractStatus.TERMINATED.name(), LocalDateTime.now(), "user", "reason"));
 
         TerminateContractRequest req = new TerminateContractRequest("reason");
         var resp = service.terminate(id, req, "u");
@@ -211,6 +227,14 @@ class ContractServiceImplTest {
         c.setStartDate(LocalDate.now()); c.setEndDate(LocalDate.now().plusDays(1)); c.setRoyaltyRate(new BigDecimal("5"));
         Franchise f = new Franchise(); f.setId(UUID.randomUUID()); c.setFranchise(f);
         when(contractRepository.findById(id)).thenReturn(Optional.of(c));
+        com.group1.app.metadata.dto.contract.response.ContractResponse mockResp = 
+            new com.group1.app.metadata.dto.contract.response.ContractResponse(
+                id, "CN", f.getId(), "FC", ContractStatus.ACTIVE.name(), 
+                LocalDate.now(), LocalDate.now().plusDays(1), LocalDateTime.now(), "user",
+                LocalDateTime.now(), "user", null, null, null, null,
+                new BigDecimal("5"), true, null
+            );
+        when(contractMapper.toDetailResponse(any())).thenReturn(mockResp);
 
         var resp = service.getById(id);
         assertEquals("CN", resp.contractNumber());
@@ -221,17 +245,18 @@ class ContractServiceImplTest {
         Contract c = new Contract(); c.setStatus(ContractStatus.ACTIVE); c.setEndDate(LocalDate.now().minusDays(1));
         c.setId(UUID.randomUUID()); c.setContractNumber("CN"); Franchise f = new Franchise(); f.setId(UUID.randomUUID()); c.setFranchise(f);
         when(contractMapper.toListResponse(any())).thenReturn(new com.group1.app.metadata.dto.contract.response.ContractListResponse(
-                c.getId(), "CN", f.getId(), "FC", ContractStatus.ACTIVE.name(), LocalDate.now(), LocalDate.now().minusDays(1), null, "u"
+                c.getId(), "CN", f.getId(), "FC", ContractStatus.ACTIVE.name(), LocalDate.now(), LocalDate.now().minusDays(1), 
+                LocalDateTime.now(), "u", new BigDecimal("5"), true, LocalDateTime.now(), "u", 
+                null, null, null, null
         ));
         when(contractRepository.findAll(any(org.springframework.data.domain.Pageable.class))).thenReturn(new org.springframework.data.domain.PageImpl<>(java.util.List.of(c)));
 
-        var dto = service.getAll(PageRequest.of(0,1)); // just ensure method exists; mapToContractListResponse tested indirectly via searchContracts
-        // No assertion here; ensure no exception
+        var dto = service.getAll(PageRequest.of(0,1));
+        assertNotNull(dto);
     }
 
     @Test
     void searchContracts_invalidDateRange() {
-        UUID fid = UUID.randomUUID();
         ApiException ex = assertThrows(ApiException.class, () -> service.searchContracts(null, null, LocalDate.now().plusDays(5), LocalDate.now(), PageRequest.of(0,10)));
         assertEquals(ErrorCode.CT_003_INVALID_CONTRACT_DATE, ex.getErrorCode());
     }
@@ -243,6 +268,4 @@ class ContractServiceImplTest {
         ApiException ex = assertThrows(ApiException.class, () -> service.searchContracts(fid, null, null, null, PageRequest.of(0,10)));
         assertEquals(ErrorCode.FR_404_FRANCHISE_NOT_FOUND, ex.getErrorCode());
     }
-
 }
-
