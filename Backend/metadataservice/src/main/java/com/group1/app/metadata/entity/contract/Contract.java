@@ -48,6 +48,15 @@ public class Contract extends BaseEntity {
     private LocalDateTime activatedAt;
     private String activatedBy;
 
+    private LocalDateTime renewedAt;
+    private String renewedBy;
+
+    private LocalDateTime terminatedAt;
+    private String terminatedBy;
+
+    @Column(length = 500)
+    private String terminationReason;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "franchise_id", nullable = false)
     private Franchise franchise;

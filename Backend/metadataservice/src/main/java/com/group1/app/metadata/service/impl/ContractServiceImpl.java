@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -166,13 +167,16 @@ public class ContractServiceImpl implements ContractService {
             throw new ApiException(ErrorCode.CT_003_INVALID_CONTRACT_DATE,
                     "Renewal extension cannot exceed " + maxRenewYears + " years");
         }
+        LocalDateTime now = LocalDateTime.now();
 
         contract.setEndDate(request.newEndDate());
+        contract.setRenewedAt(now);
+        contract.setRenewedBy(renewedBy);
 
         saveAuditLog(contract.getId(), ContractStatus.ACTIVE, ContractStatus.ACTIVE, "RENEW", renewedBy);
 
         eventPublisher.publishEvent(new ContractRenewedEvent(
-                contract.getId(), contract.getFranchise().getId(), contract.getEndDate(), renewedBy, LocalDateTime.now()));
+                contract.getId(), contract.getFranchise().getId(), contract.getEndDate(), renewedBy, now));
 
         return contractMapper.toRenewResponse(contract);
     }
@@ -186,14 +190,19 @@ public class ContractServiceImpl implements ContractService {
             throw new ApiException(ErrorCode.CT_006_INVALID_CONTRACT_STATUS);
         }
 
+        LocalDateTime now = LocalDateTime.now();
+
         ContractStatus oldStatus = contract.getStatus();
         contract.setStatus(ContractStatus.TERMINATED);
         contract.setAutoOrderEnabled(false);
+        contract.setTerminatedAt(now);
+        contract.setTerminatedBy(terminatedBy);
+        contract.setTerminationReason(request.terminationReason());
 
         saveAuditLog(contract.getId(), oldStatus, ContractStatus.TERMINATED, request.terminationReason(), terminatedBy);
 
         eventPublisher.publishEvent(new ContractTerminatedEvent(
-                contract.getId(), contract.getFranchise().getId(), request.terminationReason(), terminatedBy, LocalDateTime.now()));
+                contract.getId(), contract.getFranchise().getId(), request.terminationReason(), terminatedBy, now));
 
         return contractMapper.toTerminateResponse(contract);
     }
@@ -215,14 +224,7 @@ public class ContractServiceImpl implements ContractService {
         Contract contract = contractRepository.findById(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.CT_001_CONTRACT_NOT_FOUND));
 
-        return new ContractResponse(
-                contract.getContractNumber(),
-                contract.getFranchise().getId(),
-                contract.getStartDate(),
-                contract.getEndDate(),
-                contract.getRoyaltyRate(),
-                contract.getStatus().name()
-        );
+        return contractMapper.toDetailResponse(contract);
     }
 
     @Override

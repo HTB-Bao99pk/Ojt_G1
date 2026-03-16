@@ -1,5 +1,6 @@
 package com.group1.app.metadata.dto.contract.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -14,6 +15,12 @@ public record ContractListResponse(
         LocalDate endDate,
         LocalDateTime createdAt,
         String createdBy,
+        BigDecimal royaltyRate,
+        boolean autoOrderEnabled,
         LocalDateTime activatedAt,
-        String activatedBy
+        String activatedBy,
+        LocalDateTime renewedAt,
+        String renewedBy,
+        LocalDateTime terminatedAt,
+        String terminatedBy
 ) {}
