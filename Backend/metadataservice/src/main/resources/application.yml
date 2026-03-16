@@ -61,7 +61,7 @@ security:
 eureka:
   client:
     service-url:
-      defaultZone: https://microservice-6dyb.onrender.com/eureka
+      defaultZone: https://microservice-59zl.onrender.com/eureka
     fetch-registry: true
     register-with-eureka: true
 
